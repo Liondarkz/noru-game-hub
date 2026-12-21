@@ -2,6 +2,8 @@
 
 # NORU GAME HUB
 
+**Português** · [English](README.en.md)
+
 Todos os seus jogos, emuladores e a sua TV em um só lugar, no Windows 10 e 11.
 
 ## O que ele faz
@@ -12,8 +14,15 @@ Todos os seus jogos, emuladores e a sua TV em um só lugar, no Windows 10 e 11.
 - **Big Picture:** tela cheia para usar com controle na TV (F11).
 - **Jogar na TV:** ajuda a configurar o streaming com Sunshine e Moonlight.
 
+## Como usar
+1. Baixe e abra o NORU. Ele encontra seus jogos instalados sozinho.
+2. Passe o mouse em uma capa e clique no botão redondo para jogar.
+3. Aperte **F11** para usar com controle, em tela cheia.
+
+**[Guia completo](docs/GUIA.md)**: instalação, biblioteca, capas, emuladores, controle, TV, backup e problemas comuns.
+
 ## Baixar
-Pegue a versão mais nova em **Releases**:
+Pegue a versão mais nova em [**Releases**](https://github.com/Liondarkz/noru-game-hub/releases/latest):
 
 - **portatil.zip** — extraia a pasta e abra `NoruGameHub.exe`. Os dados ficam na pasta `Data`, ao lado.
 - **instalador.exe** (mais simples) — instala para o seu usuário, sem pedir administrador. Os dados ficam em `%LOCALAPPDATA%\NORU`.
@@ -26,7 +35,7 @@ Não precisa instalar o .NET. Requer Windows 10 (2004) ou mais novo, 64 bits.
 - Versão inicial (0.x): pode ter erros. Conte o que aconteceu em **Issues**. O log fica na pasta `logs` dos dados; confira se não há nada pessoal antes de anexar.
 - O NORU só lê as pastas dos jogos: não apaga, move nem altera nada nelas, e não contorna DRM.
 - Não vem com jogos, ROMs, BIOS, emuladores, Sunshine nem Moonlight.
-- Testado de verdade com Steam, Riot, Xbox e PCSX2. As outras lojas e emuladores ainda precisam de mais testes.
+- Testado de verdade com Steam, Riot, Xbox e PCSX2. As outras lojas, os outros emuladores e o streaming em TVs diferentes ainda precisam de mais testes.
 - NORU não é afiliado a nenhuma das lojas ou programas citados. As marcas são dos seus donos.
 
 ## Para desenvolvedores
