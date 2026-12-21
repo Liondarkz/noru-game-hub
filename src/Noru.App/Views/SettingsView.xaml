@@ -1,0 +1,135 @@
+<UserControl x:Class="Noru.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Noru.App">
+    <UserControl.Resources>
+        <app:VisibilityConverter x:Key="Vis" />
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Margin" Value="0,14,0,6" />
+        </Style>
+        <Style x:Key="Value" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="48,40,48,40" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="Configurações" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="As configurações ficam no banco local e persistem após reiniciar o computador." Style="{StaticResource PageSubtitle}" />
+
+            <Border Style="{StaticResource Card}" Margin="0,28,0,0">
+                <StackPanel>
+                    <TextBlock Text="Aparência" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Cor de destaque" Style="{StaticResource FieldLabel}" />
+                    <ComboBox ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent}" DisplayMemberPath="Name"
+                              Width="280" HorizontalAlignment="Left" AutomationProperties.AutomationId="settings-accent" />
+                    <CheckBox Content="Reduzir animações" IsChecked="{Binding ReduceAnimations}" Margin="0,16,0,0" />
+                    <CheckBox Content="Mostrar a abertura com a logo ao iniciar o NORU" IsChecked="{Binding ShowIntro}" Margin="0,10,0,0"
+                              AutomationProperties.AutomationId="settings-show-intro" />
+                    <Button Content="Ver a abertura" Style="{StaticResource SecondaryButton}" Click="OnPreviewIntro" HorizontalAlignment="Left"
+                            Margin="0,12,0,0" AutomationProperties.AutomationId="settings-preview-intro" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                <StackPanel>
+                    <TextBlock Text="Biblioteca" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Content="Procurar jogos novos ao iniciar o NORU" IsChecked="{Binding ScanOnStartup}"
+                              AutomationProperties.AutomationId="settings-scan-on-startup" />
+                    <CheckBox Content="Adicionar jogos da Steam assim que terminarem de instalar" IsChecked="{Binding WatchSteam}" Margin="0,10,0,0"
+                              AutomationProperties.AutomationId="settings-watch-steam" />
+                    <CheckBox Content="Procurar periodicamente enquanto o NORU estiver aberto" IsChecked="{Binding PeriodicScan}" Margin="0,10,0,0"
+                              AutomationProperties.AutomationId="settings-periodic-scan" />
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <TextBlock Text="Intervalo mínimo entre varreduras automáticas (horas):" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ComboBox ItemsSource="{Binding IntervalOptions}" SelectedItem="{Binding ScanIntervalHours}" Width="90" />
+                    </StackPanel>
+                    <TextBlock Text="Pastas de jogos independentes" Style="{StaticResource FieldLabel}" Margin="0,22,0,4" />
+                    <TextBlock Text="O NORU nunca varre o disco inteiro: jogos fora dos launchers só são procurados nas pastas que você escolher (cada subpasta é tratada como um jogo)."
+                               Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap" />
+                    <ListBox ItemsSource="{Binding GameFolders}" SelectedItem="{Binding SelectedFolder}" DisplayMemberPath="Path" MinHeight="40" MaxHeight="160"
+                             Margin="0,10,0,0" AutomationProperties.AutomationId="settings-folders" />
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Adicionar pasta…" Style="{StaticResource SecondaryButton}" Command="{Binding AddFolderCommand}" Margin="0,0,10,0" />
+                        <Button Content="Remover da lista" Style="{StaticResource SecondaryButton}" Command="{Binding RemoveFolderCommand}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding IgnoredInfo}" Style="{StaticResource Body}" FontSize="12" Margin="0,16,0,0" TextWrapping="Wrap" />
+                    <Button Content="Restaurar jogos removidos" Style="{StaticResource SecondaryButton}" Command="{Binding RestoreRemovedGamesCommand}"
+                            HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding FolderMessage}" Style="{StaticResource Body}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding FolderMessage, Converter={StaticResource Vis}}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                <StackPanel>
+                    <TextBlock Text="Capas e metadados" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Content="Baixar capas e informações automaticamente para jogos que ainda não têm" IsChecked="{Binding AutoDownloadArt}"
+                              Margin="0,12,0,0" AutomationProperties.AutomationId="settings-auto-art" />
+                    <CheckBox Content="Procurar jogos de outros launchers no catálogo da Steam pelo nome exato (só para arte e descrição)" IsChecked="{Binding MatchNonSteamGames}"
+                              Margin="0,10,0,0" />
+                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Text="Fontes: arquivos que o cliente Steam já guarda no seu PC (sem download), Steam Store/CDN (público, sem conta) e SteamGridDB (opcional, exige a sua chave de API gratuita). As imagens ficam no cache do NORU e não são baixadas de novo." />
+                    <TextBlock Text="Chave de API do SteamGridDB (opcional)" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6"
+                               Text="Crie em steamgriddb.com → Preferências → API. A chave é guardada protegida pelo Windows (DPAPI), nunca aparece em logs e só é enviada ao SteamGridDB." />
+                    <StackPanel Orientation="Horizontal">
+                        <PasswordBox x:Name="GridDbKeyBox" Width="360" AutomationProperties.AutomationId="settings-sgdb-key" />
+                        <Button Content="Verificar e salvar" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0"
+                                Command="{Binding SaveGridDbKeyCommand}" CommandParameter="{Binding ElementName=GridDbKeyBox}" />
+                        <Button Content="Remover chave" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" Command="{Binding RemoveGridDbKeyCommand}"
+                                Visibility="{Binding HasGridDbKey, Converter={StaticResource Vis}}" />
+                    </StackPanel>
+                    <TextBlock Text="Uma chave está salva." Foreground="{DynamicResource AccentBrush}" FontSize="12" Margin="0,6,0,0"
+                               Visibility="{Binding HasGridDbKey, Converter={StaticResource Vis}}" />
+                    <TextBlock Text="{Binding GridDbMessage}" Style="{StaticResource Body}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding GridDbMessage, Converter={StaticResource Vis}}" />
+                    <TextBlock Text="As duas opções acima são gravadas com &quot;Salvar configurações&quot; no fim da página; a chave é salva pelo próprio botão." Style="{StaticResource Body}" FontSize="12" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                <StackPanel>
+                    <TextBlock Text="Logs e diagnóstico" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Nível mínimo de log" Style="{StaticResource FieldLabel}" />
+                    <ComboBox ItemsSource="{Binding LogLevels}" SelectedItem="{Binding SelectedLogLevel}" Width="280" HorizontalAlignment="Left" />
+                    <TextBlock Text="Senhas, tokens e chaves de API nunca são gravados nos logs." Style="{StaticResource Body}" FontSize="12" Margin="0,8,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Content="Abrir pasta de dados" Style="{StaticResource SecondaryButton}" Command="{Binding OpenDataFolderCommand}" Margin="0,0,10,0" />
+                        <Button Content="Abrir pasta de logs" Style="{StaticResource SecondaryButton}" Command="{Binding OpenLogsFolderCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                <StackPanel>
+                    <TextBlock Text="Sistema" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Versão" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Style="{StaticResource Value}" Text="{Binding VersionText, Mode=OneWay}" />
+                    <TextBlock Text="Runtime" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Style="{StaticResource Value}" Text="{Binding RuntimeText, Mode=OneWay}" />
+                    <TextBlock Text="Modo" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Style="{StaticResource Value}" Text="{Binding ModeText, Mode=OneWay}" />
+                    <TextBlock Text="Pasta de dados" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Style="{StaticResource Value}" Text="{Binding DataRoot, Mode=OneWay}" />
+                    <TextBlock Text="Banco de dados" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Style="{StaticResource Value}" Text="{Binding DatabasePath, Mode=OneWay}" />
+                    <TextBlock Text="{Binding DatabaseInfo}" Style="{StaticResource Body}" FontSize="12" />
+                    <TextBlock Text="{Binding MigrationsInfo}" Style="{StaticResource Body}" FontSize="12" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                <Button Content="Salvar configurações" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}"
+                        AutomationProperties.AutomationId="settings-save" />
+                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="16,0,0,0"
+                           AutomationProperties.AutomationId="settings-status" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

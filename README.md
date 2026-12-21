@@ -1,0 +1,44 @@
+<img src="assets/noru.png" width="96" alt="NORU">
+
+# NORU GAME HUB
+
+Todos os seus jogos, emuladores e a sua TV em um só lugar, no Windows 10 e 11.
+
+## O que ele faz
+- **Biblioteca única:** encontra os jogos instalados de Steam, Epic, GOG, Ubisoft, EA, Battle.net, Xbox, Riot e Rockstar. Jogos da Steam entram sozinhos ao terminar de instalar.
+- **Jogar com um clique:** abre pelo launcher oficial de cada jogo e conta o tempo jogado.
+- **Capas e informações:** baixa capas automaticamente (Steam e, se você quiser, SteamGridDB com a sua chave gratuita).
+- **Emuladores:** organiza ROMs e abre no PCSX2, Cemu, Snes9x, bsnes ou RetroArch que você já tem.
+- **Big Picture:** tela cheia para usar com controle na TV (F11).
+- **Jogar na TV:** ajuda a configurar o streaming com Sunshine e Moonlight.
+
+## Baixar
+Pegue a versão mais nova em **Releases**:
+
+- **portatil.zip** — extraia a pasta e abra `NoruGameHub.exe`. Os dados ficam na pasta `Data`, ao lado.
+- **instalador.exe** (mais simples) — instala para o seu usuário, sem pedir administrador. Os dados ficam em `%LOCALAPPDATA%\NORU`.
+
+Não precisa instalar o .NET. Requer Windows 10 (2004) ou mais novo, 64 bits.
+
+> **Aviso do Windows:** o NORU ainda não tem assinatura digital, então o SmartScreen pode mostrar "O Windows protegeu o computador". Se você baixou daqui, clique em **Mais informações → Executar assim mesmo**. O arquivo `SHA256SUMS.txt` de cada versão permite conferir o download.
+
+## Bom saber
+- Versão inicial (0.x): pode ter erros. Conte o que aconteceu em **Issues**. O log fica na pasta `logs` dos dados; confira se não há nada pessoal antes de anexar.
+- O NORU só lê as pastas dos jogos: não apaga, move nem altera nada nelas, e não contorna DRM.
+- Não vem com jogos, ROMs, BIOS, emuladores, Sunshine nem Moonlight.
+- Testado de verdade com Steam, Riot, Xbox e PCSX2. As outras lojas e emuladores ainda precisam de mais testes.
+- NORU não é afiliado a nenhuma das lojas ou programas citados. As marcas são dos seus donos.
+
+## Para desenvolvedores
+C# · .NET 10 · WPF · SQLite (EF Core). Requer o SDK do .NET 10.
+
+```powershell
+./scripts/run.ps1 -Sandbox   # abre com uma pasta de dados temporária
+./scripts/test.ps1           # compila e roda todos os testes
+./scripts/publish.ps1        # gera a versão portátil em artifacts/release
+```
+
+Veja [arquitetura](docs/ARCHITECTURE.md), [decisões](docs/DECISIONS.md) e [mudanças](docs/CHANGELOG.md).
+
+## Licença
+[GPL-3.0](LICENSE): você pode usar, estudar, mudar e compartilhar. Quem distribuir uma versão modificada precisa manter o código aberto sob a mesma licença.

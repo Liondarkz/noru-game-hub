@@ -1,0 +1,41 @@
+# Pushing a tag such as v0.8.0 builds, tests and publishes the portable zip and the installer.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Tag matches the project version
+        shell: pwsh
+        run: |
+          $v = (Select-Xml -Path Directory.Build.props -XPath '//Version').Node.InnerText
+          if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match version $v" }
+      - name: Tests
+        shell: pwsh
+        run: |
+          dotnet test --project tests/Noru.UnitTests
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet test --project tests/Noru.IntegrationTests
+          exit $LASTEXITCODE
+      - name: Portable and installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --version 6.7.1 -y --no-progress }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup 6 not found' }
+          ./scripts/publish.ps1 -Iscc $iscc
+      - name: GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem artifacts/release -File | ForEach-Object FullName
+          gh release create $env:GITHUB_REF_NAME $files --title "NORU GAME HUB $env:GITHUB_REF_NAME" --notes-file docs/RELEASE_NOTES.md --verify-tag

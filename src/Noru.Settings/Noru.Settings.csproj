@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(NoruWindowsBaseTfm)</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Noru.Core/Noru.Core.csproj" />
+    <ProjectReference Include="../../src/Noru.Infrastructure/Noru.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Noru.Database/Noru.Database.csproj" />
+  </ItemGroup>
+</Project>

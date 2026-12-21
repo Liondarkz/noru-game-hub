@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(NoruWindowsTfm)</TargetFramework>
+    <IsPackable>false</IsPackable><OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Noru.Core/Noru.Core.csproj" />
+    <ProjectReference Include="../../src/Noru.Infrastructure/Noru.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Noru.Settings/Noru.Settings.csproj" />
+    <ProjectReference Include="../../src/Noru.GameScanner/Noru.GameScanner.csproj" />
+    <ProjectReference Include="../../src/Noru.Metadata/Noru.Metadata.csproj" />
+    <ProjectReference Include="../../src/Noru.Launcher/Noru.Launcher.csproj" />
+    <ProjectReference Include="../../src/Noru.Emulators/Noru.Emulators.csproj" />
+    <ProjectReference Include="../../src/Noru.Streaming/Noru.Streaming.csproj" />
+    <ProjectReference Include="../../src/Noru.BigPicture/Noru.BigPicture.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,75 @@
+<Window x:Class="Noru.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:Noru.App"
+        xmlns:vm="clr-namespace:Noru.App.ViewModels"
+        xmlns:views="clr-namespace:Noru.App.Views"
+        Title="NORU GAME HUB" Width="1440" Height="900" MinWidth="1024" MinHeight="640"
+        Background="{StaticResource BgBrush}" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <app:VisibilityConverter x:Key="Vis" />
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LibraryViewModel}"><views:LibraryView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FutureFeatureViewModel}"><views:FutureFeatureView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GameDetailViewModel}"><views:GameDetailView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ScanHistoryViewModel}"><views:ScanHistoryView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DownloadsViewModel}"><views:DownloadsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:EmulatorsViewModel}"><views:EmulatorsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TvViewModel}"><views:TvView /></DataTemplate>
+    </Window.Resources>
+    <Window.InputBindings>
+        <KeyBinding Key="F11" Command="{Binding OpenBigPictureCommand}" />
+    </Window.InputBindings>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="16,24,16,18">
+                <StackPanel DockPanel.Dock="Top" Margin="10,0,0,28">
+                    <TextBlock Text="NORU" FontSize="34" FontWeight="Black" Foreground="{DynamicResource AccentGradientBrush}" />
+                    <TextBlock Text="GAME HUB" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="2,-4,0,0" />
+                </StackPanel>
+                <Button DockPanel.Dock="Bottom" Content="🎮  Big Picture (TV)" Margin="0,14,0,0" HorizontalAlignment="Stretch" Padding="12,10"
+                        Command="{Binding OpenBigPictureCommand}" AutomationProperties.AutomationId="shell-big-picture"
+                        ToolTip="Tela cheia para controle e TV. Atalho: F11" />
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding VersionText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="10,12,0,0" />
+                <Button DockPanel.Dock="Bottom" Content="Parar de esperar" Command="{Binding Play.StopWaitingCommand}" Style="{StaticResource SecondaryButton}"
+                        FontSize="12" Padding="10,5" Margin="10,8,0,0" HorizontalAlignment="Left" AutomationProperties.AutomationId="shell-stop-waiting"
+                        ToolTip="O NORU deixa de esperar o jogo abrir. Nada é fechado."
+                        Visibility="{Binding Play.IsWaiting, Converter={StaticResource Vis}}" />
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding Play.NowPlaying}" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="SemiBold"
+                           Margin="10,12,0,0" TextWrapping="Wrap" AutomationProperties.AutomationId="shell-now-playing">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Play.NowPlaying}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <ItemsControl ItemsSource="{Binding NavItems}" KeyboardNavigation.TabNavigation="Once">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:NavItem}">
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{Binding Label}"
+                                         AutomationProperties.AutomationId="{Binding Key, StringFormat=nav-{0}}"
+                                         AutomationProperties.Name="{Binding Label}"
+                                         Checked="OnNavItemChecked" Tag="{Binding}" Loaded="OnNavItemLoaded" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+
+        <!-- Content -->
+        <Grid Grid.Column="1">
+            <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" Focusable="False" />
+        </Grid>
+
+        <views:IntroView x:Name="Intro" Grid.ColumnSpan="2" />
+    </Grid>
+</Window>

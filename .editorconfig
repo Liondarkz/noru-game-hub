@@ -1,0 +1,19 @@
+root = true
+
+[*.cs]
+charset = utf-8
+indent_style = space
+indent_size = 4
+
+# EF Core generated migrations: generated code, analyzers do not apply
+[src/Noru.Database/Migrations/*.cs]
+generated_code = true
+dotnet_diagnostic.CA1861.severity = none
+
+# Test projects: descriptive underscore names and simple async calls are the convention
+[tests/**/*.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.xUnit1051.severity = none
+dotnet_diagnostic.CA2000.severity = none
+dotnet_diagnostic.CA1816.severity = none
+dotnet_diagnostic.CA1063.severity = none

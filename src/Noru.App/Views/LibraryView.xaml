@@ -1,0 +1,90 @@
+<UserControl x:Class="Noru.App.Views.LibraryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Noru.App">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <app:VisibilityConverter x:Key="Vis" />
+            <app:VisibilityConverter x:Key="InvVis" Invert="True" />
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="GameTiles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <DockPanel Margin="48,40,48,0">
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{Binding CountText}" Style="{StaticResource PageSubtitle}" AutomationProperties.AutomationId="library-count" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                        Visibility="{Binding ShowLibraryTools, Converter={StaticResource Vis}}">
+                <Button Content="Relatórios" Style="{StaticResource SecondaryButton}" Command="{Binding ShowReportsCommand}" Margin="0,0,10,0"
+                        AutomationProperties.AutomationId="library-reports" />
+                <Button Content="Adicionar jogo" Style="{StaticResource SecondaryButton}" Command="{Binding AddGameCommand}" Margin="0,0,10,0"
+                        AutomationProperties.AutomationId="library-add" />
+                <Button Content="Procurar jogos" Style="{StaticResource PrimaryButton}" Command="{Binding ScanCommand}"
+                        IsEnabled="{Binding Scan.IsScanning, Converter={x:Static app:InverseBool.Instance}}"
+                        AutomationProperties.AutomationId="library-scan" />
+            </StackPanel>
+        </Grid>
+
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,14" Visibility="{Binding ShowLibraryTools, Converter={StaticResource Vis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="300" />
+            </Grid.ColumnDefinitions>
+            <ComboBox ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}" DisplayMemberPath="Label" Margin="0,0,10,0"
+                      AutomationProperties.Name="Filtro" AutomationProperties.AutomationId="library-filter" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Platforms}" SelectedItem="{Binding SelectedPlatform}" DisplayMemberPath="Label"
+                      AutomationProperties.Name="Plataforma" AutomationProperties.AutomationId="library-platform" />
+            <TextBox Grid.Column="3" VerticalAlignment="Center" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     AutomationProperties.Name="Pesquisar jogos" AutomationProperties.AutomationId="library-search" />
+        </Grid>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10"
+                    Visibility="{Binding ShowLibraryTools, Converter={StaticResource Vis}}">
+            <ProgressBar IsIndeterminate="True" Width="120" Height="4" Margin="0,0,12,0" VerticalAlignment="Center"
+                         Visibility="{Binding Scan.IsScanning, Converter={StaticResource Vis}}" />
+            <TextBlock Text="{Binding Scan.StatusText}" Style="{StaticResource Body}" FontSize="13" AutomationProperties.AutomationId="library-scan-status" />
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding ActionMessage}" Style="{StaticResource Body}" FontSize="13" Margin="0,0,0,10"
+                   Visibility="{Binding ActionMessage, Converter={StaticResource Vis}}" />
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,14" BorderBrush="#66FFD54F"
+                Visibility="{Binding HasPendingConfirmation, Converter={StaticResource Vis}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Revisar" Style="{StaticResource SecondaryButton}" Command="{Binding ShowPendingConfirmationCommand}" />
+                <TextBlock Text="{Binding PendingConfirmationText}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Top" Text="{Binding ErrorMessage}" Foreground="#FFFF6B6B" Margin="0,0,0,16"
+                   Visibility="{Binding ErrorMessage, Converter={StaticResource Vis}}" />
+        <Grid>
+            <Border Style="{StaticResource Card}" VerticalAlignment="Top" Visibility="{Binding IsEmpty, Converter={StaticResource Vis}}">
+                <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Body}" TextWrapping="Wrap" />
+            </Border>
+            <ListBox ItemsSource="{Binding Games}" ItemTemplate="{StaticResource GameTileTemplate}" SelectedItem="{Binding SelectedGame}"
+                     Background="Transparent" BorderThickness="0" AutomationProperties.AutomationId="library-games"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     Visibility="{Binding IsEmpty, Converter={StaticResource InvVis}}">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+        </Grid>
+    </DockPanel>
+</UserControl>

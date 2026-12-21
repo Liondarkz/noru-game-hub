@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(NoruWindowsTfm)</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Noru.Core/Noru.Core.csproj" />
+    <ProjectReference Include="../../src/Noru.Infrastructure/Noru.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Noru.Database/Noru.Database.csproj" />
+    <ProjectReference Include="../../src/Noru.Settings/Noru.Settings.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Noru.UnitTests" />
+    <InternalsVisibleTo Include="Noru.IntegrationTests" />
+  </ItemGroup>
+</Project>
