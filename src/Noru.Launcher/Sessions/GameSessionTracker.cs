@@ -63,11 +63,17 @@ public sealed class GameSessionTracker(
     private readonly TrackerOptions _options = options ?? TrackerOptions.Default;
     private readonly Lock _lock = new();
     private readonly Dictionary<Guid, Tracked> _active = [];
-    private readonly Dictionary<Guid, (string? InstallPath, int? SteamAppId)> _known = [];
+    private readonly Dictionary<Guid, (string? InstallPath, int? SteamAppId, GameBehindLauncher? Behind)> _known = [];
     private readonly CancellationTokenSource _stop = new();
+
+    /// <summary>The executable NORU starts is a launcher; only the game it opens counts.</summary>
+    private sealed record GameBehindLauncher(string GameExe, string? LauncherExe);
+
+    private static GameBehindLauncher? BehindLauncher(GameInstallation i) => i.GameExecutablePath is { } exe ? new(exe, i.ExecutablePath) : null;
 
     private sealed class Tracked
     {
+        public GameBehindLauncher? Behind { get; init; }
         public required long SessionId { get; init; }
         public required Guid GameId { get; init; }
         public required string Title { get; init; }
@@ -132,11 +138,12 @@ public sealed class GameSessionTracker(
         if (plan is null) return Fail(error!);
 
         int? steamAppId = inst.Platform?.Key == "steam" && int.TryParse(inst.ExternalId, out var appId) ? appId : null;
-        lock (_lock) _known[gameId] = (inst.InstallPath, steamAppId);
+        var behind = BehindLauncher(inst);
+        lock (_lock) _known[gameId] = (inst.InstallPath, steamAppId, behind);
 
         // Already running (started outside NORU or before NORU opened)? Never start a duplicate: follow the open game
         // and count from now. An emulator that is already open may be running another game, so that one is refused.
-        var alreadyRunning = IsRunningNow(inst.InstallPath, steamAppId, null, false).Count > 0 || (steamAppId is { } sid && steam.RunningAppId() == sid);
+        var alreadyRunning = IsRunningNow(inst.InstallPath, null, false, behind).Count > 0 || (steamAppId is { } sid && steam.RunningAppId() == sid);
         if (alreadyRunning && emulated)
             return new LaunchResult(LaunchOutcome.AlreadyRunning, "O emulador já está aberto. Feche-o antes de iniciar outro jogo.");
 
@@ -170,16 +177,16 @@ public sealed class GameSessionTracker(
                        (plan.Kind == LaunchKind.Executable && PathNormalizer.IsSameOrInside(plan.Target, inst.InstallPath));
         var tracked = new Tracked
         {
-            SessionId = session.Id, GameId = gameId, Title = game.Title, InstallPath = inst.InstallPath, SteamAppId = steamAppId,
+            SessionId = session.Id, GameId = gameId, Title = game.Title, InstallPath = inst.InstallPath, SteamAppId = steamAppId, Behind = behind,
             LaunchedPid = pid, TrustLaunchedPid = trustPid, LaunchedAt = now,
-            SlowStart = inst.Platform?.Key is "riot" or "battlenet" or "ea" or "ubisoft" or "epic",
+            SlowStart = inst.Platform?.Key is "riot" or "battlenet" or "ea" or "ubisoft" or "epic" || behind is not null,
         };
         if (alreadyRunning)
         {
             // Seen right now: the session is "Rodando" at once and counts from this moment.
             tracked.DetectedAt = now;
             tracked.LastSeen = now;
-            tracked.Pids = IsRunningNow(inst.InstallPath, steamAppId, null, false).Select(p => p.Pid).ToList();
+            tracked.Pids = IsRunningNow(inst.InstallPath, null, false, behind).Select(p => p.Pid).ToList();
             await MarkDetectedAsync(tracked, ct);
         }
         lock (_lock) _active[gameId] = tracked;
@@ -215,7 +222,8 @@ public sealed class GameSessionTracker(
             if (!_active.TryGetValue(gameId, out t)) return true;
             if (t.DetectedAt is not null || clock.UtcNow - t.LaunchedAt < RetryAfter) return false;
         }
-        if (t.LaunchedPid is { } pid && inspector.Snapshot().Any(p => p.Pid == pid)) return false;
+        // Behind a launcher, asking again only brings the launcher back: the game itself is not running yet.
+        if (t.Behind is null && t.LaunchedPid is { } pid && inspector.Snapshot().Any(p => p.Pid == pid)) return false;
         return await FinalizeAsync(t, SessionEndReason.NotDetected, 0, CancellationToken.None, onlyIfStarting: true, notify: false);
     }
 
@@ -230,6 +238,9 @@ public sealed class GameSessionTracker(
     /// <summary>Time a launcher that asks for login (Riot Client, Battle.net…) gets before the session becomes "não detectado".</summary>
     public static readonly TimeSpan SlowStartTimeout = TimeSpan.FromMinutes(10);
 
+    /// <summary>Longest wait for a game while its own launcher stays open.</summary>
+    public static readonly TimeSpan LauncherOpenTimeout = TimeSpan.FromHours(2);
+
     private static TimeSpan Max(TimeSpan a, TimeSpan b) => a > b ? a : b;
 
     /// <summary>True when the game is open but NORU is not following it (started outside NORU or before it opened).</summary>
@@ -241,8 +252,9 @@ public sealed class GameSessionTracker(
             .Where(i => i.GameId == gameId && i.Status != InstallationStatus.Missing).OrderByDescending(i => i.Confidence).FirstOrDefaultAsync(ct);
         if (inst is null || inst.Platform?.Key == "emulated") return false;
         int? steamAppId = inst.Platform?.Key == "steam" && int.TryParse(inst.ExternalId, out var appId) ? appId : null;
-        lock (_lock) _known[gameId] = (inst.InstallPath, steamAppId);
-        return IsRunningNow(inst.InstallPath, steamAppId, null, false).Count > 0 || (steamAppId is { } sid && steam.RunningAppId() == sid);
+        var behind = BehindLauncher(inst);
+        lock (_lock) _known[gameId] = (inst.InstallPath, steamAppId, behind);
+        return IsRunningNow(inst.InstallPath, null, false, behind).Count > 0 || (steamAppId is { } sid && steam.RunningAppId() == sid);
     }
 
     /// <summary>"Voltar ao jogo": restores and focuses the game's window, if Windows allows it.</summary>
@@ -252,14 +264,15 @@ public sealed class GameSessionTracker(
         lock (_lock)
         {
             if (_active.TryGetValue(gameId, out var t)) pids = [.. t.Pids];
-            else if (_known.TryGetValue(gameId, out var k)) pids = IsRunningNow(k.InstallPath, k.SteamAppId, null, false).Select(p => p.Pid).ToList();
+            else if (_known.TryGetValue(gameId, out var k)) pids = IsRunningNow(k.InstallPath, null, false, k.Behind).Select(p => p.Pid).ToList();
             else return false;
         }
         return pids.Count > 0 && inspector.BringToFront(pids);
     }
 
-    private List<RunningProcess> IsRunningNow(string? installPath, int? steamAppId, int? pid, bool trustPid)
+    private List<RunningProcess> IsRunningNow(string? installPath, int? pid, bool trustPid, GameBehindLauncher? behind)
     {
+        if (behind is not null) return [.. GameProcessMatcher.MatchGame(inspector.Snapshot(), behind.GameExe, behind.LauncherExe)];
         if (installPath is null && pid is null) return [];
         return [.. GameProcessMatcher.Match(inspector.Snapshot(), installPath, pid, trustPid)];
     }
@@ -276,7 +289,7 @@ public sealed class GameSessionTracker(
             using var timer = new PeriodicTimer(_options.PollInterval);
             while (await timer.WaitForNextTickAsync(ct))
             {
-                var matches = IsRunningNow(t.InstallPath, t.SteamAppId, t.LaunchedPid, t.TrustLaunchedPid);
+                var matches = IsRunningNow(t.InstallPath, t.LaunchedPid, t.TrustLaunchedPid, t.Behind);
                 var seen = matches.Count > 0 || (t.SteamAppId is { } sid && steam.RunningAppId() == sid);
                 var now = clock.UtcNow;
                 if (seen)
@@ -321,6 +334,8 @@ public sealed class GameSessionTracker(
                             Raise(t.ToSnapshot(SessionPhase.Starting));
                         }
                     }
+                    // The player may be updating the game: wait while the launcher is open.
+                    if (t.Behind is not null && now - t.LaunchedAt < LauncherOpenTimeout && IsRunningNow(t.InstallPath, null, false, null).Count > 0) continue;
                     if (now - t.LaunchedAt >= (t.SlowStart ? Max(startTimeout, SlowStartTimeout) : startTimeout))
                     {
                         await FinalizeAsync(t, SessionEndReason.NotDetected, 0, CancellationToken.None);

@@ -26,6 +26,7 @@ public sealed partial class SettingsViewModel(
     Noru.Metadata.Sources.SteamGridDbClient gridDb,
     UpdateMonitor updates,
     INavigationService navigation,
+    TrayService tray,
     ILogger<SettingsViewModel> logger) : PageViewModel
 {
     private MetadataSettings _metadata = new();
@@ -74,6 +75,8 @@ public sealed partial class SettingsViewModel(
         GridDbMessage = "Chave removida.";
     }
 
+    [ObservableProperty] public partial bool TrayOnClose { get; set; }
+    [ObservableProperty] public partial bool TrayOnMinimize { get; set; }
     [ObservableProperty] public partial bool NotifyUpdates { get; set; } = true;
     [ObservableProperty] public partial string? UpdateMessage { get; set; }
 
@@ -128,6 +131,9 @@ public sealed partial class SettingsViewModel(
         AutoDownloadArt = _metadata.AutoDownload;
         MatchNonSteamGames = _metadata.MatchNonSteamGames;
         HasGridDbKey = await secrets.HasAsync(SettingKeys.SteamGridDbApiKeySecret, ct);
+        var traySettings = await settings.GetAsync<TraySettings>(SettingKeys.Tray, ct);
+        TrayOnClose = traySettings.KeepOnClose;
+        TrayOnMinimize = traySettings.MinimizeToTray;
         NotifyUpdates = (await settings.GetAsync<UpdateSettings>(SettingKeys.Updates, ct)).Notify;
 
         SelectedAccent = Accents.FirstOrDefault(a => a.Key == _appearance.Accent) ?? Accents[0];
@@ -176,6 +182,8 @@ public sealed partial class SettingsViewModel(
             var updateSettings = await settings.GetAsync<UpdateSettings>(SettingKeys.Updates); // the check date may have changed
             updateSettings.Notify = NotifyUpdates;
             await settings.SetAsync(SettingKeys.Updates, updateSettings);
+            await settings.SetAsync(SettingKeys.Tray, new TraySettings { KeepOnClose = TrayOnClose, MinimizeToTray = TrayOnMinimize });
+            await tray.ApplyAsync();
 
             await settings.SetAsync(SettingKeys.Appearance, _appearance);
             await settings.SetAsync(SettingKeys.Library, _library);

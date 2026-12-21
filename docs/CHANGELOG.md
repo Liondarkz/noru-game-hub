@@ -4,6 +4,11 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer a partir da primeira
 
 ## [Não lançado]
 
+### 2026-12-21 — v0.9.1: atalhos, launchers próprios e bandeja
+- Adicionado: "Adicionar jogo" lista os atalhos da área de trabalho e do menu Iniciar (somente leitura). Um mesmo launcher com argumentos diferentes pode virar jogos diferentes.
+- Adicionado: executável do jogo para jogos que abrem por launcher; só ele conta tempo. Migração `GameBehindLauncher` (uma coluna nova, com backup automático).
+- Adicionado: ficar na bandeja ao fechar e/ou ao minimizar (desligado por padrão).
+
 ### 2026-12-21 — v0.9.0: aviso de atualização
 - Adicionado: o NORU consulta o GitHub no máximo uma vez por dia e mostra um botão no menu quando há versão nova, com as novidades. Na versão instalada, baixa, confere o SHA-256, instala e reabre com um clique; na portátil, abre a página de download. Desligável em Configurações → Atualizações.
 - Corrigido: a configuração recomendada do Sunshine (só para AMD) era oferecida em qualquer PC; agora depende de o Sunshine ter detectado o encoder da AMD.

@@ -27,6 +27,7 @@ public sealed record InstallationRow(
 {
     public string? WorkingDirectory { get; init; }
     public bool RunAsAdmin { get; init; }
+    public string? GameExecutablePath { get; init; }
 }
 
 public sealed record SessionRow(long Id, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, long DurationSeconds, PlayMode Mode, SessionEndReason EndReason);
@@ -160,7 +161,7 @@ public static class LibraryQueries
         var installs = await db.GameInstallations.AsNoTracking().Where(i => i.GameId == id)
             .Select(i => new InstallationRow(i.Id, i.Platform!.Key, i.Platform.Name, i.ExternalId, i.InstallPath, i.ExecutablePath,
                 i.Arguments, i.LaunchUri, i.Status, i.Confidence, i.UserEdited, i.FirstSeenAt, i.LastSeenAt, i.SourcePath)
-                { WorkingDirectory = i.WorkingDirectory, RunAsAdmin = i.RunAsAdmin })
+                { WorkingDirectory = i.WorkingDirectory, RunAsAdmin = i.RunAsAdmin, GameExecutablePath = i.GameExecutablePath })
             .ToListAsync(ct);
         var genres = await db.GameGenres.AsNoTracking().Where(x => x.GameId == id).Select(x => x.Genre!.Name).ToListAsync(ct);
         var images = (await db.GameImages.AsNoTracking().Where(i => i.GameId == id && i.IsSelected)

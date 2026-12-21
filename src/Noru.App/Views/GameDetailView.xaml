@@ -308,6 +308,12 @@
                         <Button DockPanel.Dock="Right" Content="Escolher…" Style="{StaticResource SecondaryButton}" Command="{Binding PickWorkingDirectoryCommand}" Margin="10,0,0,0" />
                         <TextBox Text="{Binding OptWorkingDirectory, UpdateSourceTrigger=PropertyChanged}" />
                     </DockPanel>
+                    <TextBlock Text="Abre por um launcher? Escolha o executável do jogo (vazio = não usa launcher)" Style="{StaticResource Label}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Escolher…" Style="{StaticResource SecondaryButton}" Command="{Binding PickGameExecutableCommand}" Margin="10,0,0,0" />
+                        <TextBox Text="{Binding OptGameExecutable, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="opt-game-exe" />
+                    </DockPanel>
+                    <TextBlock Text="O NORU abre o launcher, mas o tempo só conta com o jogo aberto." Style="{StaticResource Body}" FontSize="12" Margin="0,6,0,0" />
                     <CheckBox Content="Executar como administrador (o Windows pedirá confirmação a cada início)" IsChecked="{Binding OptRunAsAdmin}" Margin="0,12,0,0" />
                     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                         <Button Content="Salvar" Style="{StaticResource PrimaryButton}" Command="{Binding SaveLaunchOptionsCommand}" Margin="0,0,10,0"

@@ -35,7 +35,7 @@ Download from [Releases](https://github.com/Liondarkz/noru-game-hub/releases/lat
 To check your download, compare the result of this command with `SHA256SUMS.txt` from the same release:
 
 ```powershell
-Get-FileHash .\NORU-GAME-HUB-0.9.0-instalador.exe
+Get-FileHash .\NORU-GAME-HUB-0.9.1-instalador.exe
 ```
 
 ## 2. First launch
@@ -67,7 +67,9 @@ The menu on the left:
 - While NORU is open, a **Steam** game shows up seconds after it finishes installing. For other stores, use **Procurar jogos**.
 - Games you own but haven't installed don't appear.
 
-**A single standalone game.** **Minha Biblioteca → Adicionar jogo** (Add game), then choose its `.exe`.
+**A single standalone game.** **Minha Biblioteca → Adicionar jogo** (My library → Add game) lists the shortcuts on your desktop and Start menu: find the game and click **Adicionar** (Add). If it isn't there, use **Escolher outro arquivo…** (Choose another file) and pick the `.exe`.
+
+**A game with its own launcher** (such as Genshin Impact). Add it the same way: NORU opens the launcher and you press Play there. To count time only while the game is open, go to the game's page → **Instalações → Opções de inicialização…** (Installations → Launch options) and choose the game's executable. Otherwise, time with the launcher open counts too.
 
 **A folder of standalone games.** **Configurações → Biblioteca → Adicionar pasta…** (Add folder). Each subfolder becomes a game. NORU never scans your whole disk.
 
@@ -224,6 +226,10 @@ After changing something, click **Salvar configurações** (Save settings) at th
 | Mostrar a abertura com a logo | Show the logo intro | Off |
 | Reduzir animações | Reduce animations | Off |
 | Avisar quando sair uma versão nova do NORU | Tell me when a new NORU version comes out | On |
+| Ao fechar a janela, deixar o NORU na bandeja | Keep NORU in the tray when the window is closed | Off |
+| Ao minimizar, mandar o NORU para a bandeja | Send NORU to the tray when minimized | Off |
+
+**Tray:** the area next to the clock. Click the NORU icon to come back; right-click it to open Big Picture or choose **Sair** (Exit). Windows may keep the icon behind the **^** arrow.
 
 ## 10. Your data, backups and updates
 

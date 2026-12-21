@@ -21,6 +21,7 @@ public interface INavigationService
     void ShowGame(Guid gameId);
     void ShowScanHistory();
     void ShowUpdate();
+    void ShowAddGame();
     void GoBack();
 }
 
@@ -110,6 +111,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable, INav
     {
         _backTarget = SelectedItem;
         _ = ShowPageAsync(_services.GetRequiredService<UpdateViewModel>(), "update");
+    }
+
+    public void ShowAddGame()
+    {
+        _backTarget = SelectedItem;
+        _ = ShowPageAsync(_services.GetRequiredService<AddGameViewModel>(), "add-game");
     }
 
     public void GoBack() => NavigateTo(_backTarget?.Key ?? "library");

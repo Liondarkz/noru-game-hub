@@ -13,6 +13,7 @@ public static class SettingKeys
     public const string Streaming = "streaming";
     public const string BigPicture = "bigpicture";
     public const string Updates = "updates";
+    public const string Tray = "tray";
     /// <summary>Secret (DPAPI) key name for the Sunshine Web UI user name and password.</summary>
     public const string SunshineCredentialsSecret = "sunshine.credentials";
     /// <summary>Secret (DPAPI) key name for the user's SteamGridDB API key.</summary>
@@ -61,6 +62,13 @@ public sealed class WindowSettings
     public double Width { get; set; } = 1440;
     public double Height { get; set; } = 900;
     public bool Maximized { get; set; }
+}
+
+/// <summary>What closing and minimizing the main window do. Both off: the usual Windows behaviour.</summary>
+public sealed class TraySettings
+{
+    public bool KeepOnClose { get; set; }
+    public bool MinimizeToTray { get; set; }
 }
 
 public sealed class LauncherSettings

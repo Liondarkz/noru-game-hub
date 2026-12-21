@@ -16,6 +16,7 @@
         <DataTemplate DataType="{x:Type vm:ScanHistoryViewModel}"><views:ScanHistoryView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DownloadsViewModel}"><views:DownloadsView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:EmulatorsViewModel}"><views:EmulatorsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AddGameViewModel}"><views:AddGameView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:UpdateViewModel}"><views:UpdateView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:TvViewModel}"><views:TvView /></DataTemplate>
     </Window.Resources>

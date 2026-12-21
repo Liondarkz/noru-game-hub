@@ -125,7 +125,7 @@ public sealed partial class UpdateMonitor : ObservableObject, IDisposable
                 ArgumentList = { "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/noruupdate=1" },
             })?.Dispose();
             _logger.LogInformation("Installing update {Version}; closing", update.VersionText);
-            Application.Current.Shutdown();
+            App.Quit();
         }
         catch (OperationCanceledException) when (_cts.IsCancellationRequested) { /* NORU is closing */ }
         catch (UpdateVerificationException ex)

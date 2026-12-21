@@ -45,7 +45,8 @@ public sealed class InstallationItem(InstallationRow row)
     /// <summary>Arguments/working directory/admin only apply when NORU starts the executable itself.</summary>
     public bool CanEditLaunchOptions => Row.LaunchUri is null && Row.ExecutablePath is not null;
     public string LaunchOptionsText => !CanEditLaunchOptions ? "Iniciado pelo launcher da loja"
-        : $"Argumentos: {Row.Arguments ?? "nenhum"} · pasta de trabalho: {Row.WorkingDirectory ?? "pasta do executável"}" + (Row.RunAsAdmin ? " · como administrador" : string.Empty);
+        : $"Argumentos: {Row.Arguments ?? "nenhum"} · pasta de trabalho: {Row.WorkingDirectory ?? "pasta do executável"}" + (Row.RunAsAdmin ? " · como administrador" : string.Empty)
+        + (Row.GameExecutablePath is null ? string.Empty : $" · abre por launcher; o tempo conta com {Path.GetFileName(Row.GameExecutablePath)}");
 }
 
 public sealed class SessionItem(SessionRow row)
@@ -167,6 +168,7 @@ public sealed partial class GameDetailViewModel(
     [ObservableProperty] public partial string? OptArguments { get; set; }
     [ObservableProperty] public partial string? OptWorkingDirectory { get; set; }
     [ObservableProperty] public partial bool OptRunAsAdmin { get; set; }
+    [ObservableProperty] public partial string? OptGameExecutable { get; set; }
 
     [ObservableProperty] public partial string? CoverPath { get; set; }
     [ObservableProperty] public partial string? BackgroundPath { get; set; }
@@ -361,6 +363,7 @@ public sealed partial class GameDetailViewModel(
         OptArguments = item.Row.Arguments;
         OptWorkingDirectory = item.Row.WorkingDirectory;
         OptRunAsAdmin = item.Row.RunAsAdmin;
+        OptGameExecutable = item.Row.GameExecutablePath;
         EditingOptions = item;
     }
 
@@ -374,10 +377,17 @@ public sealed partial class GameDetailViewModel(
     }
 
     [RelayCommand]
+    private void PickGameExecutable()
+    {
+        var exe = dialogs.PickExecutable(Path.GetDirectoryName(OptGameExecutable ?? EditingOptions?.Row.ExecutablePath));
+        if (exe is not null) OptGameExecutable = exe;
+    }
+
+    [RelayCommand]
     private async Task SaveLaunchOptionsAsync()
     {
         if (EditingOptions is null) return;
-        var error = await launchOptions.UpdateAsync(EditingOptions.Id, OptArguments, OptWorkingDirectory, OptRunAsAdmin);
+        var error = await launchOptions.UpdateAsync(EditingOptions.Id, OptArguments, OptWorkingDirectory, OptRunAsAdmin, OptGameExecutable);
         if (error is not null)
         {
             ActionMessage = error;

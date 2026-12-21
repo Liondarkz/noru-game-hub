@@ -38,6 +38,18 @@
 
             <Border Style="{StaticResource Card}" Margin="0,18,0,0">
                 <StackPanel>
+                    <TextBlock Text="Bandeja do Windows" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Content="Ao fechar a janela, deixar o NORU na bandeja" IsChecked="{Binding TrayOnClose}"
+                              AutomationProperties.AutomationId="settings-tray-close" />
+                    <CheckBox Content="Ao minimizar, mandar o NORU para a bandeja" IsChecked="{Binding TrayOnMinimize}" Margin="0,10,0,0"
+                              AutomationProperties.AutomationId="settings-tray-minimize" />
+                    <TextBlock Text="A bandeja fica perto do relógio. Clique no ícone para voltar; com o botão direito você abre o Big Picture ou sai do NORU." Style="{StaticResource Body}" FontSize="12"
+                               Margin="0,8,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                <StackPanel>
                     <TextBlock Text="Atualizações" Style="{StaticResource SectionTitle}" />
                     <CheckBox Content="Avisar quando sair uma versão nova do NORU" IsChecked="{Binding NotifyUpdates}"
                               AutomationProperties.AutomationId="settings-notify-updates" />

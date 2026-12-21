@@ -21,8 +21,6 @@ public sealed record PlatformOption(string Label, string? Key);
 public sealed partial class LibraryViewModel(
     IDbContextFactory<NoruDbContext> factory,
     LibraryScanService scanService,
-    LibraryManager manager,
-    IDialogService dialogs,
     INavigationService navigation,
     DownloadsMonitor downloads,
     PlayService play) : PageViewModel, IDisposable
@@ -193,22 +191,7 @@ public sealed partial class LibraryViewModel(
     private void ShowPendingConfirmation() => SelectedFilter = Filters.First(f => f.Filter == LibraryFilter.NeedsConfirmation);
 
     [RelayCommand]
-    private async Task AddGameAsync()
-    {
-        var exe = dialogs.PickExecutable();
-        if (exe is null) return;
-        var result = await manager.AddManualExecutableAsync(exe, null, null);
-        if (result.Success)
-        {
-            ActionMessage = "Jogo adicionado.";
-            await ReloadAsync();
-        }
-        else
-        {
-            ActionMessage = result.Error;
-            if (result.GameId is { } id && dialogs.Confirm("Jogo já existe", $"{result.Error}\n\nAbrir a página desse jogo?")) navigation.ShowGame(id);
-        }
-    }
+    private void AddGame() => navigation.ShowAddGame();
 
     private void ApplyFilter()
     {

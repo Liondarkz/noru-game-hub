@@ -599,6 +599,9 @@ namespace Noru.Database.Migrations
                     b.Property<long>("FirstSeenAt")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("GameExecutablePath")
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("GameId")
                         .HasColumnType("TEXT");
 

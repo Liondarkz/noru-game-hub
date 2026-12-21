@@ -36,11 +36,29 @@ public partial class App : Application
     private SingleInstanceGuard? _instanceGuard;
     private IHost? _host;
 
+    /// <summary>NORU is really ending (Sair, update, Windows shutting down): closing the window must not hide it in the tray.</summary>
+    public static bool Quitting { get; private set; }
+
+    public static void Quit(int exitCode = 0)
+    {
+        Quitting = true;
+        Current.Shutdown(exitCode);
+    }
+
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        Quitting = true;
+        base.OnSessionEnding(e);
+    }
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        _instanceGuard = new SingleInstanceGuard(AppId);
+        // A test run with its own data folder is a separate NORU: it neither blocks nor talks to the one in use.
+        var testRoot = Environment.GetEnvironmentVariable("NORU_DATA_ROOT");
+        _instanceGuard = new SingleInstanceGuard(string.IsNullOrWhiteSpace(testRoot) ? AppId
+            : $"{AppId}-{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(testRoot.ToUpperInvariant())))[..12]}");
         if (!_instanceGuard.IsPrimary)
         {
             // Forward arguments (e.g. "--launch {id} --tv" from Sunshine) to the running instance and exit.
@@ -106,7 +124,7 @@ public partial class App : Application
             MessageBox.Show(
                 $"O NORU não conseguiu iniciar.\n\n{ex.Message}\n\nDetalhes foram gravados em:\n{paths.LogsDirectory}",
                 "NORU GAME HUB", MessageBoxButton.OK, MessageBoxImage.Error);
-            Shutdown(1);
+            Quit(1);
         }
     }
 
@@ -125,6 +143,7 @@ public partial class App : Application
                 services.AddSingleton<ISecretStore, SecretStore>();
                 services.AddSingleton<StartupInfo>();
                 services.AddSingleton<ThemeService>();
+                services.AddSingleton<TrayService>();
                 // Phase 2 — library scanner (read-only providers) and management
                 services.AddSingleton<IRegistryReader, WindowsRegistryReader>();
                 services.AddSingleton(sp => new ScanEnvironment { Registry = sp.GetRequiredService<IRegistryReader>() });
@@ -197,6 +216,7 @@ public partial class App : Application
                 services.AddTransient<ScanHistoryViewModel>();
                 services.AddTransient<HomeViewModel>();
                 services.AddTransient<LibraryViewModel>();
+                services.AddTransient<AddGameViewModel>();
                 services.AddTransient<SettingsViewModel>();
                 services.AddSingleton<MainWindow>();
             })
@@ -224,9 +244,7 @@ public partial class App : Application
                 await _host.Services.GetRequiredService<BigPictureLauncher>().OpenAsync();
                 return;
             }
-            if (MainWindow is null) return;
-            if (MainWindow.WindowState == WindowState.Minimized) MainWindow.WindowState = WindowState.Normal;
-            MainWindow.Activate();
+            (MainWindow as MainWindow)?.Restore();
         });
     }
 
@@ -239,7 +257,11 @@ public partial class App : Application
             var result = await _host.Services.GetRequiredService<GameSessionTracker>().LaunchAsync(gameId, tv ? Noru.Core.Domain.PlayMode.Tv : Noru.Core.Domain.PlayMode.Local);
             Log.Information("Command-line launch of {GameId}: {Outcome} ({Message})", gameId, result.Outcome, result.Message);
             if (result.Outcome == LaunchOutcome.AlreadyRunning) _host.Services.GetRequiredService<GameSessionTracker>().BringToFront(gameId);
-            if (result.Outcome == LaunchOutcome.Failed) _host.Services.GetRequiredService<INavigationService>().ShowGame(gameId);
+            if (result.Outcome == LaunchOutcome.Failed)
+            {
+                _host.Services.GetRequiredService<INavigationService>().ShowGame(gameId);
+                (MainWindow as MainWindow)?.Restore(); // it may be in the tray
+            }
         }
         catch (Exception ex) when (ex is InvalidOperationException or Microsoft.Data.Sqlite.SqliteException)
         {
@@ -286,6 +308,7 @@ public partial class App : Application
         {
             if (_host is { } host)
             {
+                host.Services.GetRequiredService<TrayService>().Remove();
                 // Synchronous, bounded shutdown off the UI thread: the dispatcher is already shutting down here, so an
                 // awaited continuation would never resume (async services such as the download queue must be disposed).
                 var stopped = Task.Run(async () =>

@@ -53,6 +53,8 @@ public class GameInstallation
     public required string ExternalId { get; set; }
     public string? InstallPath { get; set; }
     public string? ExecutablePath { get; set; }
+    /// <summary>When <see cref="ExecutablePath"/> is a launcher: the game it opens. Only this one counts as playing.</summary>
+    public string? GameExecutablePath { get; set; }
     public string? WorkingDirectory { get; set; }
     public string? Arguments { get; set; }
     public bool RunAsAdmin { get; set; }

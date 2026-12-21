@@ -1,8 +1,7 @@
-## Novidades da 0.9.0
-- **Aviso de versão nova:** quando sair uma atualização, o NORU mostra um botão no menu com as novidades. Se você usa o instalador, ele baixa, confere, instala e abre de novo com um clique. Nada é instalado sem você clicar, e o aviso não aparece durante um jogo.
-- Dá para desligar o aviso, ou procurar uma atualização na hora, em **Configurações → Atualizações**.
-- **Jogar na TV:** a configuração recomendada do Sunshine agora só aparece em PCs em que ele detectou uma placa AMD. Antes ela era oferecida também com NVIDIA e Intel, onde não serve.
-- **Emuladores:** os botões não ficam mais colados no texto.
+## Novidades da 0.9.1
+- **Adicionar jogo ficou mais fácil:** o NORU mostra os atalhos da área de trabalho e do menu Iniciar. É só achar o jogo e clicar em **Adicionar**.
+- **Jogos com launcher próprio:** dá para informar qual é o executável do jogo, e o tempo só conta com ele aberto, não com o launcher. Fica na página do jogo, em **Opções de inicialização…**.
+- **Bandeja do Windows:** o NORU pode ficar perto do relógio ao fechar ou ao minimizar. As duas opções vêm desligadas, em **Configurações → Bandeja do Windows**.
 
 ## Baixar
 **Já usa a 0.8.0?** Ela ainda não avisa sobre versões novas, então esta atualização é manual. Feche o NORU e execute o instalador novo por cima; na portátil, copie a sua pasta `Data` para dentro da pasta nova. Seus jogos e seu tempo de jogo são mantidos.
@@ -16,11 +15,10 @@ O Windows pode mostrar "O Windows protegeu o computador", porque o NORU ainda n�
 
 ---
 
-## What's new in 0.9.0
-- **New version notice:** when an update comes out, NORU shows a button in its menu with what's new. If you used the installer, one click downloads, checks and installs it, then opens NORU again. Nothing is installed without your click, and the notice doesn't appear during a game.
-- Turn the notice off, or check right away, in **Configurações → Atualizações** (Settings → Updates).
-- **Play on TV:** the recommended Sunshine settings now appear only on PCs where it detected an AMD card. Before, they were also offered with NVIDIA and Intel, where they don't apply.
-- **Emulators:** the buttons no longer touch the text above them.
+## What's new in 0.9.1
+- **Adding a game is easier:** NORU lists the shortcuts on your desktop and Start menu. Find the game and click **Adicionar** (Add).
+- **Games with their own launcher:** you can tell NORU which executable is the game, so time counts only while the game is open, not the launcher. It's on the game's page, under **Opções de inicialização…** (Launch options).
+- **Windows tray:** NORU can stay next to the clock when closed or minimized. Both options are off by default, in **Configurações → Bandeja do Windows** (Settings → Windows tray).
 
 ## Download
 **Already using 0.8.0?** It doesn't announce new versions yet, so this update is manual. Close NORU and run the new installer over it; for the portable version, copy your `Data` folder into the new folder. Your games and play time are kept.

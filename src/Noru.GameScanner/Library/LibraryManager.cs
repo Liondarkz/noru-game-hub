@@ -22,7 +22,7 @@ public sealed record OperationResult(bool Success, string? Error = null, Guid? G
 public sealed class LibraryManager(IDbContextFactory<NoruDbContext> factory, IClock clock, ILogger<LibraryManager> logger)
 {
     /// <summary>Adds an executable chosen by the user as a manual game.</summary>
-    public async Task<OperationResult> AddManualExecutableAsync(string exePath, string? title, string? arguments, CancellationToken ct = default)
+    public async Task<OperationResult> AddManualExecutableAsync(string exePath, string? title, string? arguments, string? workingDirectory = null, CancellationToken ct = default)
     {
         var clean = PathNormalizer.Clean(exePath);
         if (clean is null || !File.Exists(clean)) return OperationResult.Fail("Arquivo não encontrado.");
@@ -31,14 +31,16 @@ public sealed class LibraryManager(IDbContextFactory<NoruDbContext> factory, ICl
 
         await using var db = await factory.CreateDbContextAsync(ct);
         var manualId = await PlatformIdAsync(db, "manual", ct);
-        var externalId = ScanEngine.ManualExePrefix + PathNormalizer.Key(clean);
+        var args = string.IsNullOrWhiteSpace(arguments) ? null : arguments.Trim();
+        // One launcher may open several games, told apart by the shortcut's arguments (HoYoPlay does this).
+        var externalId = ScanEngine.ManualExePrefix + PathNormalizer.Key(clean) + (args is null ? string.Empty : " " + args);
         var existing = await db.GameInstallations.FirstOrDefaultAsync(i => i.PlatformId == manualId && i.ExternalId == externalId, ct);
         if (existing is not null) return new OperationResult(false, "Este executável já está na biblioteca.", existing.GameId);
 
         // The same executable may already be known through a launcher (e.g. a Steam game).
         var key = PathNormalizer.Key(clean);
-        var knownExes = await db.GameInstallations.Where(i => i.ExecutablePath != null).Select(i => new { i.GameId, i.ExecutablePath }).ToListAsync(ct);
-        var dup = knownExes.FirstOrDefault(i => PathNormalizer.Key(i.ExecutablePath) == key);
+        var knownExes = await db.GameInstallations.Where(i => i.ExecutablePath != null).Select(i => new { i.GameId, i.ExecutablePath, i.PlatformId, i.Arguments }).ToListAsync(ct);
+        var dup = knownExes.FirstOrDefault(i => PathNormalizer.Key(i.ExecutablePath) == key && (i.PlatformId != manualId || args is null || i.Arguments == args));
         if (dup is not null) return new OperationResult(false, "Este executável já pertence a um jogo da biblioteca.", dup.GameId);
 
         var name = string.IsNullOrWhiteSpace(title) ? DefaultTitle(clean) : title.Trim();
@@ -52,7 +54,7 @@ public sealed class LibraryManager(IDbContextFactory<NoruDbContext> factory, ICl
         game.Installations.Add(new GameInstallation
         {
             GameId = game.Id, PlatformId = manualId, ExternalId = externalId, InstallPath = dir, ExecutablePath = clean,
-            WorkingDirectory = dir, Arguments = string.IsNullOrWhiteSpace(arguments) ? null : arguments.Trim(),
+            WorkingDirectory = workingDirectory ?? dir, Arguments = args,
             Status = InstallationStatus.Present, Confidence = 1, FirstSeenAt = now, LastSeenAt = now, UserEdited = true,
             SourcePath = "Adicionado manualmente",
         });
@@ -79,7 +81,7 @@ public sealed class LibraryManager(IDbContextFactory<NoruDbContext> factory, ICl
         inst.WorkingDirectory = dir;
         if (inst.Platform!.Key == "manual") inst.InstallPath = dir;
         if (inst.ExternalId.StartsWith(ScanEngine.ManualExePrefix, StringComparison.Ordinal))
-            inst.ExternalId = ScanEngine.ManualExePrefix + PathNormalizer.Key(clean);
+            inst.ExternalId = ScanEngine.ManualExePrefix + PathNormalizer.Key(clean) + (inst.Arguments is null ? string.Empty : " " + inst.Arguments);
         inst.UserEdited = true;
         inst.Status = InstallationStatus.Present;
         inst.Confidence = 1;

@@ -403,6 +403,51 @@ public sealed class GameSessionTrackerTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Behind_a_launcher_only_the_game_counts()
+    {
+        await InitAsync();
+        const string dir = @"C:\Jogos\Silver";
+        const string launcherExe = dir + @"\launcher.exe", gameExe = dir + @"\Game\Silver.exe";
+        var id = await AddGameAsync("manual", "exe:silver", dir, exe: launcherExe);
+        await using (var ctx = await _db.Factory.CreateDbContextAsync())
+            await ctx.GameInstallations.Where(i => i.GameId == id).ExecuteUpdateAsync(s => s.SetProperty(i => i.GameExecutablePath, gameExe));
+        var launcher = new RunningProcess(10, "launcher", launcherExe);
+        var game = new RunningProcess(11, "Silver", gameExe);
+        _launcher.Pid = 10;
+        _inspector.Set(launcher); // already in the tray: must still be asked to open
+
+        (await _tracker.LaunchAsync(id)).Outcome.ShouldBe(LaunchOutcome.Started);
+        _launcher.Started.Single().Target.ShouldBe(launcherExe);
+        _clock.Advance(TimeSpan.FromMinutes(30)); // updating the game: still waiting, nothing counted
+        await PolledAsync();
+        _tracker.Active.Single().Phase.ShouldBe(SessionPhase.Starting);
+
+        _inspector.Set(launcher, game);
+        await WaitUntil(() => HasEvent(SessionPhase.Running), "running");
+        _clock.Advance(TimeSpan.FromMinutes(5));
+        await PolledAsync();
+        _inspector.Set(launcher); // game closed, launcher stays open
+        await PolledAsync();
+        _clock.Advance(TimeSpan.FromMinutes(20));
+        await WaitUntil(() => HasEvent(SessionPhase.Ended), "ended");
+        (await LoadAsync(id)).Game.PlaytimeSeconds.ShouldBe(300);
+    }
+
+    [Fact]
+    public async Task Launcher_closed_without_playing_stops_waiting()
+    {
+        await InitAsync();
+        const string dir = @"C:\Jogos\Silver";
+        var id = await AddGameAsync("manual", "exe:silver", dir, exe: dir + @"\launcher.exe");
+        await using (var ctx = await _db.Factory.CreateDbContextAsync())
+            await ctx.GameInstallations.Where(i => i.GameId == id).ExecuteUpdateAsync(s => s.SetProperty(i => i.GameExecutablePath, @"E:\Silver\Silver.exe"));
+        await _tracker.LaunchAsync(id);
+        _clock.Advance(TimeSpan.FromMinutes(11));
+        await WaitUntil(() => HasEvent(SessionPhase.Ended), "ended");
+        (await LoadAsync(id)).Game.PlaytimeSeconds.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task Launch_options_are_saved_and_preserved_for_executables_only()
     {
         await InitAsync();
@@ -417,11 +462,16 @@ public sealed class GameSessionTrackerTests : IAsyncDisposable
         (await service.UpdateAsync(exeInst.Id, " -windowed ", _db.Root, true)).ShouldBeNull();
         (await service.UpdateAsync(exeInst.Id, null, Path.Combine(_db.Root, "nao-existe"), false)).ShouldNotBeNull();
         (await service.UpdateAsync(uriInst.Id, "-x", null, false)).ShouldNotBeNull();
+        (await service.UpdateAsync(exeInst.Id, null, null, false, Path.Combine(_db.Root, "nao-existe.exe"))).ShouldNotBeNull();
+        var game = Path.Combine(_db.Root, "jogo.exe");
+        await File.WriteAllTextAsync(game, "x");
+        (await service.UpdateAsync(exeInst.Id, " -windowed ", _db.Root, true, game)).ShouldBeNull();
 
         await using var check = await _db.Factory.CreateDbContextAsync();
         var saved = await check.GameInstallations.AsNoTracking().FirstAsync(i => i.Id == exeInst.Id);
         saved.Arguments.ShouldBe("-windowed");
         saved.RunAsAdmin.ShouldBeTrue();
+        saved.GameExecutablePath.ShouldBe(game);
         saved.UserEdited.ShouldBeTrue();
     }
 

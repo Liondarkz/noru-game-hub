@@ -121,6 +121,47 @@ public sealed class ShellSmokeTests : IDisposable
         }
     }
 
+    [Fact]
+    public void Closing_to_the_tray_keeps_NORU_open_and_it_comes_back()
+    {
+        var exe = FindAppExe();
+        var psi = new ProcessStartInfo(exe) { UseShellExecute = false };
+        psi.Environment["NORU_DATA_ROOT"] = _dataRoot;
+        using var app = Application.Launch(psi);
+        using var automation = new UIA3Automation();
+        Window? Main() => app.GetAllTopLevelWindows(automation).FirstOrDefault(w => w.Title == "NORU GAME HUB");
+        try
+        {
+            var window = Retry.WhileNull(Main, TimeSpan.FromSeconds(30)).Result;
+            window.ShouldNotBeNull();
+
+            Click(window, "nav-library");
+            Click(window, "library-add");
+            Retry.WhileNull(() => window.FindFirstDescendant(cf => cf.ByAutomationId("add-pick")), TimeSpan.FromSeconds(20)).Result.ShouldNotBeNull();
+
+            Click(window, "nav-settings");
+            var tray = Retry.WhileNull(() => window.FindFirstDescendant(cf => cf.ByAutomationId("settings-tray-close")), TimeSpan.FromSeconds(20)).Result;
+            tray.ShouldNotBeNull();
+            tray.AsCheckBox().IsChecked.ShouldBe(false); // off until the user turns it on
+            tray.AsCheckBox().IsChecked = true;
+            Click(window, "settings-save");
+            Retry.WhileFalse(() => window.FindFirstDescendant(cf => cf.ByAutomationId("settings-status"))?.Name.StartsWith("Configurações salvas", StringComparison.Ordinal) == true,
+                TimeSpan.FromSeconds(20)).Result.ShouldBeTrue();
+
+            window.Patterns.Window.Pattern.Close();
+            Retry.WhileFalse(() => Main() is null, TimeSpan.FromSeconds(10)).Result.ShouldBeTrue("the window should be hidden");
+            app.HasExited.ShouldBeFalse();
+
+            using var second = Process.Start(psi); // opening NORU again shows the one in the tray
+            Retry.WhileNull(Main, TimeSpan.FromSeconds(20)).Result.ShouldNotBeNull();
+            app.HasExited.ShouldBeFalse();
+        }
+        finally
+        {
+            if (!app.HasExited) app.Kill();
+        }
+    }
+
     private static void Click(Window window, string automationId)
     {
         var el = Retry.WhileNull(() => window.FindFirstDescendant(cf => cf.ByAutomationId(automationId)), TimeSpan.FromSeconds(20)).Result;

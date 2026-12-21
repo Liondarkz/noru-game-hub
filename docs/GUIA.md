@@ -33,7 +33,7 @@ Baixe em [Releases](https://github.com/Liondarkz/noru-game-hub/releases/latest):
 Para conferir o download, compare o resultado deste comando com o `SHA256SUMS.txt` da mesma versão:
 
 ```powershell
-Get-FileHash .\NORU-GAME-HUB-0.9.0-instalador.exe
+Get-FileHash .\NORU-GAME-HUB-0.9.1-instalador.exe
 ```
 
 ## 2. Primeira abertura
@@ -65,7 +65,9 @@ Menu da esquerda:
 - Com o NORU aberto, um jogo da **Steam** aparece segundos depois de terminar de instalar. Nas outras lojas, use **Procurar jogos**.
 - Jogos que você possui mas não instalou não aparecem.
 
-**Um jogo avulso.** **Minha Biblioteca → Adicionar jogo** e escolha o `.exe`.
+**Um jogo avulso.** **Minha Biblioteca → Adicionar jogo** mostra os atalhos da área de trabalho e do menu Iniciar: ache o jogo e clique em **Adicionar**. Se ele não estiver na lista, use **Escolher outro arquivo…** e aponte o `.exe`.
+
+**Jogo com launcher próprio** (como Genshin Impact). Adicione do mesmo jeito: o NORU abre o launcher, e você clica em Jogar nele. Para o tempo contar só com o jogo aberto, vá na página do jogo → **Instalações → Opções de inicialização…** e escolha o executável do jogo. Sem isso, o tempo do launcher aberto também conta.
 
 **Uma pasta com vários jogos avulsos.** **Configurações → Biblioteca → Adicionar pasta…**. Cada subpasta vira um jogo. O NORU nunca varre o disco inteiro.
 
@@ -220,6 +222,10 @@ Depois de mudar, clique em **Salvar configurações** no fim da página.
 | Mostrar a abertura com a logo | Desligada |
 | Reduzir animações | Desligada |
 | Avisar quando sair uma versão nova do NORU | Ligada |
+| Ao fechar a janela, deixar o NORU na bandeja | Desligada |
+| Ao minimizar, mandar o NORU para a bandeja | Desligada |
+
+**Bandeja:** é a área perto do relógio. Clique no ícone do NORU para voltar; com o botão direito, você abre o Big Picture ou escolhe **Sair**. O Windows pode guardar o ícone atrás da setinha **^**.
 
 ## 10. Seus dados, backup e atualização
 
