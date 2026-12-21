@@ -40,6 +40,8 @@ Get-FileHash .\NORU-GAME-HUB-0.8.0-instalador.exe
 
 ## 2. First launch
 
+![Home screen](images/inicio.jpg)
+
 When it opens, NORU finds your installed games by itself and downloads their covers. You don't need to sign in to anything.
 
 The menu on the left:
@@ -57,6 +59,8 @@ The menu on the left:
 
 ## 3. Add games to your library
 
+![Library](images/biblioteca.jpg)
+
 **Store games.** NORU finds installed games from Steam, Epic, GOG, Ubisoft, EA, Battle.net, Xbox, Riot and Rockstar.
 
 - It scans when it opens, if the last automatic scan was more than 6 hours ago. To scan right away: **Minha Biblioteca → Procurar jogos** (Find games).
@@ -72,6 +76,8 @@ The menu on the left:
 **Remove.** On the game's page, **Remover da biblioteca…** (Remove from library). This only takes it off the list: nothing is deleted from your disk. To bring it back: **Configurações → Restaurar jogos removidos** (Restore removed games).
 
 ## 4. Play and track time
+
+![Game page](images/jogo.jpg)
 
 - Hover over a cover and click the **round button** in the middle to play.
 - In **Minha Biblioteca**, clicking outside the button opens the game's page. In **Início**, clicking the cover plays the game; the title and **ⓘ** open its page.
@@ -109,6 +115,8 @@ Game descriptions are downloaded in Brazilian Portuguese.
 
 ## 6. Emulators and ROMs
 
+![Emulators](images/emuladores.jpg)
+
 NORU organizes and launches; it does **not** include emulators, ROMs, BIOS files or keys. Use copies of games and consoles you own.
 
 | Console | Emulator | Accepted files |
@@ -132,6 +140,8 @@ Step by step:
 Only PCSX2 has been confirmed with a real game. If another emulator doesn't open your game, adjust the arguments and tell us in Issues.
 
 ## 7. Big Picture: controller and TV
+
+![Big Picture, for controllers and TV](images/big-picture.jpg)
 
 Open it with **F11** or the **Big Picture (TV)** button. It works with XInput controllers (Xbox and similar).
 
@@ -198,6 +208,8 @@ On LG:
 If you move NORU to another folder, or switch from portable to installed, sync again.
 
 ## 9. Settings
+
+![Settings](images/configuracoes.jpg)
 
 After changing something, click **Salvar configurações** (Save settings) at the bottom of the page.
 

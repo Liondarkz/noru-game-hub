@@ -1,4 +1,4 @@
-<img src="assets/noru.png" width="96" alt="NORU">
+<p align="center"><img src="docs/images/abertura.svg" width="860" alt="NORU's animated opening"></p>
 
 # NORU GAME HUB
 
@@ -7,6 +7,14 @@
 All your games, your emulators and your TV in one place, on Windows 10 and 11.
 
 > The app itself is only in Portuguese for now. The [English guide](docs/GUIDE.en.md) explains every button by its on-screen name.
+
+## What it looks like
+![Home screen](docs/images/inicio.jpg)
+
+<table>
+<tr><td width="50%"><img src="docs/images/biblioteca.jpg" alt="Library"><br><sub>Library</sub></td><td width="50%"><img src="docs/images/jogo.jpg" alt="Game page"><br><sub>Game page</sub></td></tr>
+<tr><td width="50%"><img src="docs/images/big-picture.jpg" alt="Big Picture, for controllers and TV"><br><sub>Big Picture, for controllers and TV</sub></td><td width="50%"><img src="docs/images/emuladores.jpg" alt="Emulators"><br><sub>Emulators</sub></td></tr>
+</table>
 
 ## What it does
 - **One library:** finds installed games from Steam, Epic, GOG, Ubisoft, EA, Battle.net, Xbox, Riot and Rockstar. Steam games appear by themselves when they finish installing.

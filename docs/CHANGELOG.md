@@ -6,6 +6,7 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer a partir da primeira
 
 ### 2026-12-21 — Guia completo em português e inglês
 - Adicionado: guia de uso e configuração (`docs/GUIA.md`, `docs/GUIDE.en.md`), README em inglês e notas da versão nos dois idiomas.
+- Adicionado: prints do programa e a abertura animada em loop no README e nos guias.
 
 ### 2026-12-21 — v0.8.0: primeira versão para outras pessoas
 - Adicionado: versão portátil em um único executável (não precisa do .NET) e definição do instalador por usuário (`scripts/publish.ps1`, `installer/noru.iss`).

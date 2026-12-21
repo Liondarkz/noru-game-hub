@@ -1,10 +1,18 @@
-<img src="assets/noru.png" width="96" alt="NORU">
+<p align="center"><img src="docs/images/abertura.svg" width="860" alt="Abertura animada do NORU"></p>
 
 # NORU GAME HUB
 
 **Português** · [English](README.en.md)
 
 Todos os seus jogos, emuladores e a sua TV em um só lugar, no Windows 10 e 11.
+
+## Como é o programa
+![Tela inicial](docs/images/inicio.jpg)
+
+<table>
+<tr><td width="50%"><img src="docs/images/biblioteca.jpg" alt="Biblioteca"><br><sub>Biblioteca</sub></td><td width="50%"><img src="docs/images/jogo.jpg" alt="Página do jogo"><br><sub>Página do jogo</sub></td></tr>
+<tr><td width="50%"><img src="docs/images/big-picture.jpg" alt="Big Picture, para controle e TV"><br><sub>Big Picture, para controle e TV</sub></td><td width="50%"><img src="docs/images/emuladores.jpg" alt="Emuladores"><br><sub>Emuladores</sub></td></tr>
+</table>
 
 ## O que ele faz
 - **Biblioteca única:** encontra os jogos instalados de Steam, Epic, GOG, Ubisoft, EA, Battle.net, Xbox, Riot e Rockstar. Jogos da Steam entram sozinhos ao terminar de instalar.

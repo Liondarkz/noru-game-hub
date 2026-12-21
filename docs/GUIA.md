@@ -38,6 +38,8 @@ Get-FileHash .\NORU-GAME-HUB-0.8.0-instalador.exe
 
 ## 2. Primeira abertura
 
+![Tela inicial](images/inicio.jpg)
+
 Ao abrir, o NORU procura sozinho os jogos já instalados e baixa as capas. Você não precisa entrar em nenhuma conta.
 
 Menu da esquerda:
@@ -55,6 +57,8 @@ Menu da esquerda:
 
 ## 3. Colocar jogos na biblioteca
 
+![Biblioteca](images/biblioteca.jpg)
+
 **Jogos das lojas.** O NORU encontra os jogos instalados de Steam, Epic, GOG, Ubisoft, EA, Battle.net, Xbox, Riot e Rockstar.
 
 - Ele procura ao abrir, se a última busca automática tiver mais de 6 horas. Para procurar na hora: **Minha Biblioteca → Procurar jogos**.
@@ -70,6 +74,8 @@ Menu da esquerda:
 **Remover.** Na página do jogo, **Remover da biblioteca…**. Isso só tira da lista: nada é apagado do disco. Para trazer de volta: **Configurações → Restaurar jogos removidos**.
 
 ## 4. Jogar e contar o tempo
+
+![Página do jogo](images/jogo.jpg)
 
 - Passe o mouse na capa e clique no **botão redondo** do meio para jogar.
 - Em **Minha Biblioteca**, clicar fora do botão abre a página do jogo. No **Início**, clicar na capa já joga; o título e o **ⓘ** abrem a página.
@@ -105,6 +111,8 @@ Não mostre a sua chave a ninguém. O NORU a guarda criptografada pelo Windows.
 
 ## 6. Emuladores e ROMs
 
+![Emuladores](images/emuladores.jpg)
+
 O NORU organiza e abre; ele **não traz** emuladores, ROMs, BIOS nem chaves. Use cópias dos jogos e consoles que são seus.
 
 | Console | Emulador | Arquivos aceitos |
@@ -128,6 +136,8 @@ Passo a passo:
 Só o PCSX2 foi confirmado com um jogo real. Se outro emulador não abrir o jogo, ajuste os argumentos e conte em Issues.
 
 ## 7. Big Picture: controle e TV
+
+![Big Picture, para controle e TV](images/big-picture.jpg)
 
 Abra com **F11** ou pelo botão **Big Picture (TV)**. Funciona com controles compatíveis com XInput (Xbox e similares).
 
@@ -194,6 +204,8 @@ Na LG:
 Se você mudar o NORU de pasta, ou trocar a versão portátil pela instalada, sincronize de novo.
 
 ## 9. Configurações
+
+![Configurações](images/configuracoes.jpg)
 
 Depois de mudar, clique em **Salvar configurações** no fim da página.
 
