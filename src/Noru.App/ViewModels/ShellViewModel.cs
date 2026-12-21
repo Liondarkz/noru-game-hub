@@ -20,6 +20,7 @@ public interface INavigationService
     void NavigateTo(string key);
     void ShowGame(Guid gameId);
     void ShowScanHistory();
+    void ShowUpdate();
     void GoBack();
 }
 
@@ -31,8 +32,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable, INav
     private readonly ILogger<ShellViewModel> _logger;
     private CancellationTokenSource? _loadCts;
 
-    public ShellViewModel(IServiceProvider services, ILogger<ShellViewModel> logger, Noru.App.Services.PlayService play)
+    public ShellViewModel(IServiceProvider services, ILogger<ShellViewModel> logger, Noru.App.Services.PlayService play,
+        Noru.App.Services.UpdateMonitor updates)
     {
+        Updates = updates;
         Play = play;
         _services = services;
         _logger = logger;
@@ -53,6 +56,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable, INav
 
     /// <summary>Footer "Jogando: X" indicator.</summary>
     public Noru.App.Services.PlayService Play { get; }
+
+    /// <summary>Sidebar notice of a new version.</summary>
+    public Noru.App.Services.UpdateMonitor Updates { get; }
 
     [ObservableProperty]
     public partial NavItem? SelectedItem { get; set; }
@@ -97,6 +103,13 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable, INav
     {
         _backTarget = SelectedItem;
         _ = ShowPageAsync(_services.GetRequiredService<ScanHistoryViewModel>(), "scan-history");
+    }
+
+    [RelayCommand]
+    public void ShowUpdate()
+    {
+        _backTarget = SelectedItem;
+        _ = ShowPageAsync(_services.GetRequiredService<UpdateViewModel>(), "update");
     }
 
     public void GoBack() => NavigateTo(_backTarget?.Key ?? "library");

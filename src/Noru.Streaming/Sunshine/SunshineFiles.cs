@@ -6,7 +6,11 @@ namespace Noru.Streaming.Sunshine;
 /// <summary>One encoder Sunshine reported as working in its own log ("Found HEVC encoder: hevc_amf [amdvce]").</summary>
 public sealed record DetectedEncoder(string Codec, string Encoder, string Api);
 
-public sealed record EncoderDetection(IReadOnlyList<DetectedEncoder> Encoders, DateTimeOffset? DetectedAt);
+public sealed record EncoderDetection(IReadOnlyList<DetectedEncoder> Encoders, DateTimeOffset? DetectedAt)
+{
+    /// <summary>Sunshine itself found AMD's encoder working: the only case where the AMF settings make sense.</summary>
+    public bool UsesAmd => Encoders.Any(e => e.Api == EncoderSettings.AmdEncoder);
+}
 
 /// <summary>Read-only parsers for Sunshine's own files (log, sunshine.conf). Never writes them.</summary>
 public static partial class SunshineFiles

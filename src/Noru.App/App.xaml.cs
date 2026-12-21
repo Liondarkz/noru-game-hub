@@ -98,6 +98,7 @@ public partial class App : Application
             if (!await HandleLaunchCommandAsync(e.Args) && openBigPicture)
                 await _host.Services.GetRequiredService<BigPictureLauncher>().OpenAsync();
             await _host.Services.GetRequiredService<LibraryScanService>().StartAutomaticScansAsync();
+            _ = _host.Services.GetRequiredService<UpdateMonitor>().RunAsync();
         }
         catch (Exception ex)
         {
@@ -184,6 +185,12 @@ public partial class App : Application
                 services.AddSingleton<Noru.BigPicture.Input.GamepadService>();
                 services.AddSingleton<Noru.BigPicture.IBigPictureHost, BigPictureHost>();
                 services.AddSingleton<BigPictureLauncher>();
+                // Updates: public GitHub releases, installed only on the user's click
+                services.AddSingleton(sp => new Noru.Updates.UpdateService(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ISettingsService>(),
+                    paths, sp.GetRequiredService<IClock>(), new Noru.Updates.UpdateSource(BuildValue("NoruUpdateFeed"), BuildValue("NoruUpdateDownloads")),
+                    RunningVersion(), sp.GetRequiredService<ILogger<Noru.Updates.UpdateService>>()));
+                services.AddSingleton<UpdateMonitor>();
+                services.AddTransient<UpdateViewModel>();
                 services.AddSingleton<ShellViewModel>();
                 services.AddSingleton<INavigationService>(sp => sp.GetRequiredService<ShellViewModel>());
                 services.AddTransient<GameDetailViewModel>();
@@ -194,6 +201,17 @@ public partial class App : Application
                 services.AddSingleton<MainWindow>();
             })
             .Build();
+
+    private static string BuildValue(string key) => typeof(App).Assembly
+        .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+        .Cast<System.Reflection.AssemblyMetadataAttribute>().First(a => a.Key == key).Value!;
+
+    /// <summary>Three numbers, like the release tags (0.9.0, not 0.9.0.0).</summary>
+    private static Version RunningVersion()
+    {
+        var v = typeof(App).Assembly.GetName().Version!;
+        return new Version(v.Major, v.Minor, v.Build);
+    }
 
     private void OnSecondaryInstanceArguments(object? sender, IReadOnlyList<string> args)
     {

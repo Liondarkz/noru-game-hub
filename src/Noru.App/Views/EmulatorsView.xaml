@@ -24,7 +24,7 @@
             <TextBlock Text="Emuladores" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" MaxWidth="820" HorizontalAlignment="Left"
                        Text="O NORU usa os emuladores que você instalou e inicia as suas ROMs por eles. Ele não instala emuladores e não baixa nem distribui ROMs, BIOS ou chaves. Remover algo aqui nunca apaga arquivos." />
-            <WrapPanel Margin="0,0,0,12">
+            <WrapPanel Margin="0,18,0,12">
                 <Button Content="Procurar emuladores" Style="{StaticResource PrimaryButton}" Command="{Binding DetectCommand}" Margin="0,0,10,10" AutomationProperties.AutomationId="emu-detect" />
                 <Button Content="Adicionar emulador…" Style="{StaticResource SecondaryButton}" Command="{Binding AddEmulatorCommand}" Margin="0,0,10,10" AutomationProperties.AutomationId="emu-add" />
                 <Button Content="Procurar em pasta…" Style="{StaticResource SecondaryButton}" Command="{Binding AddSearchFolderCommand}" Margin="0,0,10,10" />

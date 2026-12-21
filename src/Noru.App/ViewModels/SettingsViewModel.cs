@@ -24,6 +24,8 @@ public sealed partial class SettingsViewModel(
     IDialogService dialogs,
     ISecretStore secrets,
     Noru.Metadata.Sources.SteamGridDbClient gridDb,
+    UpdateMonitor updates,
+    INavigationService navigation,
     ILogger<SettingsViewModel> logger) : PageViewModel
 {
     private MetadataSettings _metadata = new();
@@ -72,6 +74,17 @@ public sealed partial class SettingsViewModel(
         GridDbMessage = "Chave removida.";
     }
 
+    [ObservableProperty] public partial bool NotifyUpdates { get; set; } = true;
+    [ObservableProperty] public partial string? UpdateMessage { get; set; }
+
+    [RelayCommand]
+    private async Task CheckUpdatesAsync()
+    {
+        UpdateMessage = "Consultando…";
+        UpdateMessage = await updates.CheckAsync(force: true);
+        if (updates.ShowNotice) navigation.ShowUpdate();
+    }
+
     private AppearanceSettings _appearance = new();
     private LibrarySettings _library = new();
     private DiagnosticsSettings _diagnostics = new();
@@ -115,6 +128,7 @@ public sealed partial class SettingsViewModel(
         AutoDownloadArt = _metadata.AutoDownload;
         MatchNonSteamGames = _metadata.MatchNonSteamGames;
         HasGridDbKey = await secrets.HasAsync(SettingKeys.SteamGridDbApiKeySecret, ct);
+        NotifyUpdates = (await settings.GetAsync<UpdateSettings>(SettingKeys.Updates, ct)).Notify;
 
         SelectedAccent = Accents.FirstOrDefault(a => a.Key == _appearance.Accent) ?? Accents[0];
         ReduceAnimations = _appearance.ReduceAnimations;
@@ -159,6 +173,9 @@ public sealed partial class SettingsViewModel(
             _metadata.AutoDownload = AutoDownloadArt;
             _metadata.MatchNonSteamGames = MatchNonSteamGames;
             await settings.SetAsync(SettingKeys.Metadata, _metadata);
+            var updateSettings = await settings.GetAsync<UpdateSettings>(SettingKeys.Updates); // the check date may have changed
+            updateSettings.Notify = NotifyUpdates;
+            await settings.SetAsync(SettingKeys.Updates, updateSettings);
 
             await settings.SetAsync(SettingKeys.Appearance, _appearance);
             await settings.SetAsync(SettingKeys.Library, _library);

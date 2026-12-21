@@ -35,7 +35,7 @@ Download from [Releases](https://github.com/Liondarkz/noru-game-hub/releases/lat
 To check your download, compare the result of this command with `SHA256SUMS.txt` from the same release:
 
 ```powershell
-Get-FileHash .\NORU-GAME-HUB-0.8.0-instalador.exe
+Get-FileHash .\NORU-GAME-HUB-0.9.0-instalador.exe
 ```
 
 ## 2. First launch
@@ -203,7 +203,7 @@ On LG:
 4. In Moonlight, use 1080p, 60 FPS, HEVC (or H.264 if your TV doesn't support it) and 30 Mbps. On a 100 Mbps port, stay at 40 or below.
 5. Use **Diagnosticar rede** (Diagnose network) to check. On a wired network, under 2 ms with no loss is normal.
 
-> ⚠️ **"Aplicar configuração recomendada…" (Apply recommended settings) is for AMD graphics cards only.** Don't use it with NVIDIA or Intel: Sunshine already picks the encoder by itself. If you already did, set the *encoder* back to automatic in Sunshine's web panel.
+> **"Aplicar configuração recomendada…" (Apply recommended settings) only appears with an AMD graphics card.** With NVIDIA or Intel there is nothing to set up: Sunshine already picks the encoder by itself. If you applied it in version 0.8.0 without an AMD card, set the *encoder* back to automatic in Sunshine's web panel.
 
 If you move NORU to another folder, or switch from portable to installed, sync again.
 
@@ -223,6 +223,7 @@ After changing something, click **Salvar configurações** (Save settings) at th
 | Procurar jogos de outros launchers no catálogo da Steam | Look up other launchers' games in the Steam catalog | On |
 | Mostrar a abertura com a logo | Show the logo intro | Off |
 | Reduzir animações | Reduce animations | Off |
+| Avisar quando sair uma versão nova do NORU | Tell me when a new NORU version comes out | On |
 
 ## 10. Your data, backups and updates
 
@@ -230,10 +231,14 @@ After changing something, click **Salvar configurações** (Save settings) at th
 
 **Backup:** close NORU and copy the whole data folder. Your SteamGridDB key and Sunshine password are encrypted for your Windows user; on another PC, enter them again.
 
-**Update:** NORU doesn't tell you about new versions yet; check Releases.
+**Update:** when a new version comes out, a button such as **Versão 0.9.1 disponível** (Version 0.9.1 available) appears at the bottom of the menu. Click it to see what's new. Your games and play time are kept.
 
-- Installer: close NORU and run the new one over the old.
-- Portable: extract the new version and copy your old `Data` folder into it.
+- **Installer:** click **Atualizar agora** (Update now). NORU downloads the file, checks that it matches the published one, closes, installs it and opens again.
+- **Portable:** click **Abrir página de download** (Open download page), extract the new version and, with NORU closed, copy your old `Data` folder into it.
+
+Nothing is installed without your click, and the notice doesn't appear during a game. **Agora não** (Not now) hides it until you open NORU again. To check right away or turn the notice off, use **Configurações → Atualizações** (Settings → Updates).
+
+**Coming from 0.8.0:** it doesn't have the notice yet. Download the new version from Releases once: close NORU and run the installer over it, or copy the `Data` folder for the portable version.
 
 **Uninstall:** from Windows, under Installed apps. Your library stays in `%LOCALAPPDATA%\NORU`; delete that folder if you no longer want it. Your games aren't touched.
 
@@ -241,7 +246,8 @@ After changing something, click **Salvar configurações** (Save settings) at th
 
 - NORU has no accounts, ads or data collection. Your library stays on your PC.
 - To get covers and descriptions, it contacts Steam, SteamGridDB (if you added a key) and libretro's covers on GitHub. These services receive the game's name or ID, and your IP address, like any website.
-- To stop automatic lookups, turn off **Baixar capas e informações automaticamente**.
+- Once a day, it asks GitHub whether there is a new version. None of your data is sent; GitHub only receives your IP address. You can turn this off in **Configurações → Atualizações** (Settings → Updates).
+- To stop automatic cover lookups, turn off **Baixar capas e informações automaticamente**.
 - Passwords and keys never go into the logs.
 
 ## 12. Troubleshooting

@@ -5,9 +5,11 @@ public sealed record EncoderSetting(string Key, string Label, string Recommended
 /// <summary>Sunshine server-side settings recommended for AMD AMF. Applied only after the user confirms.</summary>
 public static class EncoderSettings
 {
+    public const string AmdEncoder = "amdvce";
+
     public static readonly IReadOnlyList<(string Key, string Label, string Value)> Recommended =
     [
-        ("encoder", "Encoder", "amdvce"),
+        ("encoder", "Encoder", AmdEncoder),
         ("amd_usage", "Uso do AMF", "ultralowlatency"),
         ("amd_rc", "Controle de taxa", "cbr"),
         ("amd_quality", "Qualidade x velocidade", "speed"),

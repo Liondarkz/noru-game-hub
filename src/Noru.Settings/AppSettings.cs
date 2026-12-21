@@ -12,6 +12,7 @@ public static class SettingKeys
     public const string Emulators = "emulators";
     public const string Streaming = "streaming";
     public const string BigPicture = "bigpicture";
+    public const string Updates = "updates";
     /// <summary>Secret (DPAPI) key name for the Sunshine Web UI user name and password.</summary>
     public const string SunshineCredentialsSecret = "sunshine.credentials";
     /// <summary>Secret (DPAPI) key name for the user's SteamGridDB API key.</summary>
@@ -95,6 +96,16 @@ public sealed class StreamingSettings
     public int TvSystem { get; set; }
     /// <summary>Noru.Streaming.Tv.TvConnection value.</summary>
     public int TvConnection { get; set; }
+}
+
+/// <summary>New-version notice. NORU never installs anything without the user's click.</summary>
+public sealed class UpdateSettings
+{
+    /// <summary>Ask GitHub once a day whether there is a newer version.</summary>
+    public bool Notify { get; set; } = true;
+    public DateTimeOffset? LastCheck { get; set; }
+    /// <summary>Latest version seen ("0.9.0"); while it is newer than the running one, the notice comes back on every start.</summary>
+    public string? LatestVersion { get; set; }
 }
 
 public sealed class EmulatorSettings

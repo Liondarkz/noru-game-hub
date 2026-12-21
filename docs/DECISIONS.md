@@ -160,3 +160,6 @@ A janela usa a navegação direcional do próprio WPF (`MoveFocus`) a partir de 
 ## ADR-030 — Só esquemas de launcher conhecidos são abertos por URI
 **Status:** Aceita (2026-12-20)
 **Decisão:** `LaunchPlanner` aceita apenas `steam`, `com.epicgames.launcher`, `uplay`, `goggalaxy`, `origin2`, `battlenet` e `shell:AppsFolder\{AUMID}`. Outros esquemas vindos do banco são recusados, para que um registro adulterado não vire execução arbitrária via shell. Executáveis são iniciados diretamente; elevação só com a opção marcada pelo usuário (UAC do próprio Windows).
+
+## ADR-038 — Atualização pelo próprio instalador, só com clique
+O NORU lê a release mais nova do GitHub e, na versão instalada, baixa o instalador, compara com o `SHA256SUMS.txt` da mesma release e o executa. O endereço é fixado na compilação e só arquivos do repositório oficial são aceitos. O SHA-256 protege contra download corrompido, não contra uma conta do GitHub invadida: isso exigiria assinatura digital. Portátil e builds de desenvolvimento apenas abrem a página.

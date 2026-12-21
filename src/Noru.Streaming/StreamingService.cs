@@ -167,6 +167,7 @@ public sealed class StreamingService(
     {
         var install = host.Find();
         if (install is null) return new(false, "Sunshine não encontrado.");
+        if (!(await GetStatusAsync(ct)).Encoders.UsesAmd) return new(false, "Esta configuração é só para placas AMD, e o Sunshine não detectou o encoder da AMD neste PC. Nada foi alterado.");
         var text = await SunshineFiles.ReadSharedAsync(install.ConfPath, ct);
         if (text is null) return new(false, "Não consegui ler o sunshine.conf para preservar suas configurações. Nada foi alterado.");
         var merged = EncoderSettings.Merge(SunshineFiles.ParseConf(text));

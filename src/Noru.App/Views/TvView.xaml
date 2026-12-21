@@ -28,7 +28,7 @@
         <StackPanel Margin="48,40,48,24" MaxWidth="1000" HorizontalAlignment="Left">
             <TextBlock Text="Jogar na TV" Style="{StaticResource PageTitle}" />
             <TextBlock Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"
-                       Text="O PC roda o jogo e o Sunshine transmite a imagem (encoder da placa AMD); a TV mostra pelo Moonlight. O NORU confere o PC e a rede, cadastra seus jogos no Sunshine e faz o pareamento. Ele não instala nada na TV e não consegue abrir o Moonlight por você." />
+                       Text="O PC roda o jogo e o Sunshine transmite a imagem; a TV mostra pelo Moonlight. O NORU confere o PC e a rede, cadastra seus jogos no Sunshine e faz o pareamento. Ele não instala nada na TV e não consegue abrir o Moonlight por você." />
 
             <!-- 1. Sunshine -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,14">
@@ -153,7 +153,9 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock Text="{Binding EncoderHint}" Style="{StaticResource Body}" TextWrapping="Wrap" Visibility="{Binding EncoderHint, Converter={StaticResource Vis}}"
+                               AutomationProperties.AutomationId="tv-encoder-hint" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding CanTuneEncoder, Converter={StaticResource Vis}}">
                         <Button Content="Aplicar configuração recomendada…" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyEncoderCommand}" IsEnabled="{Binding HasCredentials}"
                                 Visibility="{Binding EncoderMatches, Converter={StaticResource InvVis}}" />
                         <TextBlock Text="✔ Já está na configuração recomendada." Foreground="#4ADE80" Visibility="{Binding EncoderMatches, Converter={StaticResource Vis}}" />

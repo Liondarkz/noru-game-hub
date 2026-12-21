@@ -88,6 +88,9 @@ public sealed partial class TvViewModel(
 
     // Profile / encoder / sync
     [ObservableProperty] public partial int Bitrate { get; set; } = 30;
+    /// <summary>The recommended encoder settings exist only for AMD cards.</summary>
+    [ObservableProperty] public partial bool CanTuneEncoder { get; set; }
+    [ObservableProperty] public partial string? EncoderHint { get; set; }
     [ObservableProperty] public partial string ProfileText { get; set; } = string.Empty;
     [ObservableProperty] public partial string? EncoderMessage { get; set; }
     [ObservableProperty] public partial bool EncoderMatches { get; set; }
@@ -289,6 +292,19 @@ public sealed partial class TvViewModel(
     {
         var rows = await streaming.GetEncoderSettingsAsync(ct);
         Encoder.Clear();
+        var detected = (await streaming.GetStatusAsync(ct)).Encoders;
+        CanTuneEncoder = detected.UsesAmd;
+        if (!CanTuneEncoder)
+        {
+            // An earlier version offered the AMD settings on every PC: say how to undo them.
+            var forcedAmd = rows.Any(r => r.Key == "encoder" && r.Current == r.Recommended);
+            EncoderMatches = false;
+            EncoderHint = forcedAmd ? "⚠ O Sunshine está configurado para placa AMD, mas não detectou uma neste PC. No painel dele, volte o Encoder para automático."
+                : detected.Encoders.Count == 0 ? "O Sunshine ainda não detectou o encoder da placa de vídeo. Abra o Sunshine uma vez e clique em Atualizar."
+                : "Nada a configurar: o Sunshine já escolheu o encoder da sua placa de vídeo.";
+            return;
+        }
+        EncoderHint = null;
         foreach (var r in rows) Encoder.Add(new EncoderRow(r.Label, r.Current ?? "padrão do Sunshine", r.Recommended, string.Equals(r.Current, r.Recommended, StringComparison.OrdinalIgnoreCase)));
         EncoderMatches = Encoder.All(e => e.Matches);
     }

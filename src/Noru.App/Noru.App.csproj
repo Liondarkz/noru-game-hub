@@ -14,6 +14,16 @@
     <ProjectReference Include="../../src/Noru.Metadata/Noru.Metadata.csproj" />
     <ProjectReference Include="../../src/Noru.Streaming/Noru.Streaming.csproj" />
     <ProjectReference Include="../../src/Noru.BigPicture/Noru.BigPicture.csproj" />
+    <ProjectReference Include="../../src/Noru.Updates/Noru.Updates.csproj" />
+  </ItemGroup>
+  <!-- Where updates come from is fixed at build time (a release test may build with another address). -->
+  <PropertyGroup>
+    <NoruUpdateFeed Condition="'$(NoruUpdateFeed)' == ''">https://api.github.com/repos/Liondarkz/noru-game-hub/releases/latest</NoruUpdateFeed>
+    <NoruUpdateDownloads Condition="'$(NoruUpdateDownloads)' == ''">https://github.com/Liondarkz/noru-game-hub/releases/download/</NoruUpdateDownloads>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="NoruUpdateFeed" Value="$(NoruUpdateFeed)" />
+    <AssemblyMetadata Include="NoruUpdateDownloads" Value="$(NoruUpdateDownloads)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />

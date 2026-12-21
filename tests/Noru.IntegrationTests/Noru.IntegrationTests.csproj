@@ -13,6 +13,7 @@
     <ProjectReference Include="../../src/Noru.Launcher/Noru.Launcher.csproj" />
     <ProjectReference Include="../../src/Noru.Emulators/Noru.Emulators.csproj" />
     <ProjectReference Include="../../src/Noru.Streaming/Noru.Streaming.csproj" />
+    <ProjectReference Include="../../src/Noru.Updates/Noru.Updates.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

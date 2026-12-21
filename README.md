@@ -21,6 +21,7 @@ Todos os seus jogos, emuladores e a sua TV em um só lugar, no Windows 10 e 11.
 - **Emuladores:** organiza ROMs e abre no PCSX2, Cemu, Snes9x, bsnes ou RetroArch que você já tem.
 - **Big Picture:** tela cheia para usar com controle na TV (F11).
 - **Jogar na TV:** ajuda a configurar o streaming com Sunshine e Moonlight.
+- **Atualizações:** avisa quando sai uma versão nova e, com o instalador, atualiza com um clique.
 
 ## Como usar
 1. Baixe e abra o NORU. Ele encontra seus jogos instalados sozinho.

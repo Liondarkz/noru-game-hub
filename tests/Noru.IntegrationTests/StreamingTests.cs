@@ -284,6 +284,17 @@ public sealed class StreamingServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Amd_encoder_settings_are_refused_without_an_amd_encoder()
+    {
+        await InitAsync();
+        await ConnectAsync();
+        await File.WriteAllTextAsync(Path.Combine(_sunshineDir, "config", "sunshine.log"),
+            "[2026-12-21 10:00:00.000]: Info: Found H.264 encoder: h264_nvenc [nvenc]\n");
+        (await _service.ApplyRecommendedEncoderAsync()).Success.ShouldBeFalse();
+        _sunshine.LastConfig.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Tv_setup_validates_ip_and_network_report_uses_it()
     {
         await InitAsync();

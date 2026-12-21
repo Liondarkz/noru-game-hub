@@ -33,7 +33,7 @@ public static class TvGuide
     {
         TvSystem.LgWebOs => new TvAdvice(CompatibilityStatus.NeedsVerification, "Moonlight TV (comunitário)",
             "Funciona em TVs LG com webOS, mas não está na LG Content Store: a instalação é manual, pelo Modo Desenvolvedor da LG. " +
-            "Segundo o projeto, TVs com webOS 5 ou mais novo (2020 em diante, como a sua de 2022) decodificam HEVC e o recomendado é 35–40 Mbps. Ainda não testado pelo NORU na sua TV.",
+            "Segundo o projeto, TVs com webOS 5 ou mais novo (2020 em diante) decodificam HEVC e o recomendado é 35–40 Mbps.",
             [
                 "Na TV: crie/entre numa conta LG Developer e instale o app \"Developer Mode\" da LG Content Store; ative o modo desenvolvedor (a TV reinicia).",
                 "No PC: instale o webOS Dev Manager (projeto webosbrew) e adicione a TV pelo IP e pela senha mostrada no app Developer Mode.",

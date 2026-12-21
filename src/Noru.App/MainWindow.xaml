@@ -16,6 +16,7 @@
         <DataTemplate DataType="{x:Type vm:ScanHistoryViewModel}"><views:ScanHistoryView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DownloadsViewModel}"><views:DownloadsView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:EmulatorsViewModel}"><views:EmulatorsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UpdateViewModel}"><views:UpdateView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:TvViewModel}"><views:TvView /></DataTemplate>
     </Window.Resources>
     <Window.InputBindings>
@@ -37,6 +38,9 @@
                 <Button DockPanel.Dock="Bottom" Content="🎮  Big Picture (TV)" Margin="0,14,0,0" HorizontalAlignment="Stretch" Padding="12,10"
                         Command="{Binding OpenBigPictureCommand}" AutomationProperties.AutomationId="shell-big-picture"
                         ToolTip="Tela cheia para controle e TV. Atalho: F11" />
+                <Button DockPanel.Dock="Bottom" Content="{Binding Updates.NoticeText}" Command="{Binding ShowUpdateCommand}" Style="{StaticResource PrimaryButton}"
+                        FontSize="12" Padding="10,7" Margin="0,12,0,0" HorizontalAlignment="Stretch" ToolTip="Ver as novidades e atualizar"
+                        Visibility="{Binding Updates.ShowNotice, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="shell-update" />
                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding VersionText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="10,12,0,0" />
                 <Button DockPanel.Dock="Bottom" Content="Parar de esperar" Command="{Binding Play.StopWaitingCommand}" Style="{StaticResource SecondaryButton}"
                         FontSize="12" Padding="10,5" Margin="10,8,0,0" HorizontalAlignment="Left" AutomationProperties.AutomationId="shell-stop-waiting"

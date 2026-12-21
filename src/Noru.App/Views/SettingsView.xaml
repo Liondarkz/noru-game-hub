@@ -38,6 +38,22 @@
 
             <Border Style="{StaticResource Card}" Margin="0,18,0,0">
                 <StackPanel>
+                    <TextBlock Text="Atualizações" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Content="Avisar quando sair uma versão nova do NORU" IsChecked="{Binding NotifyUpdates}"
+                              AutomationProperties.AutomationId="settings-notify-updates" />
+                    <TextBlock Text="O NORU consulta o GitHub uma vez por dia. Nada é instalado sem você clicar." Style="{StaticResource Body}" FontSize="12"
+                               Margin="0,8,0,0" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Content="Procurar atualização agora" Style="{StaticResource SecondaryButton}" Command="{Binding CheckUpdatesCommand}"
+                                AutomationProperties.AutomationId="settings-check-updates" />
+                        <TextBlock Text="{Binding UpdateMessage}" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                   AutomationProperties.AutomationId="settings-update-message" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                <StackPanel>
                     <TextBlock Text="Biblioteca" Style="{StaticResource SectionTitle}" />
                     <CheckBox Content="Procurar jogos novos ao iniciar o NORU" IsChecked="{Binding ScanOnStartup}"
                               AutomationProperties.AutomationId="settings-scan-on-startup" />

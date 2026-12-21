@@ -4,6 +4,11 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer a partir da primeira
 
 ## [Não lançado]
 
+### 2026-12-21 — v0.9.0: aviso de atualização
+- Adicionado: o NORU consulta o GitHub no máximo uma vez por dia e mostra um botão no menu quando há versão nova, com as novidades. Na versão instalada, baixa, confere o SHA-256, instala e reabre com um clique; na portátil, abre a página de download. Desligável em Configurações → Atualizações.
+- Corrigido: a configuração recomendada do Sunshine (só para AMD) era oferecida em qualquer PC; agora depende de o Sunshine ter detectado o encoder da AMD.
+- Corrigido: botões colados no texto em Emuladores.
+
 ### 2026-12-21 — Guia completo em português e inglês
 - Adicionado: guia de uso e configuração (`docs/GUIA.md`, `docs/GUIDE.en.md`), README em inglês e notas da versão nos dois idiomas.
 - Adicionado: prints do programa e a abertura animada em loop no README e nos guias.

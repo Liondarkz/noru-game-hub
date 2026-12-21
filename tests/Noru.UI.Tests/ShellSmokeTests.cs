@@ -59,6 +59,10 @@ public sealed class ShellSmokeTests : IDisposable
             }, TimeSpan.FromSeconds(20)).Result;
             status.ShouldNotBeNull();
 
+            var notify = window.FindFirstDescendant(cf => cf.ByAutomationId("settings-notify-updates"));
+            notify.ShouldNotBeNull();
+            notify.AsCheckBox().IsChecked.ShouldBe(true);
+
             // The opening is off by default; the preview covers the window and leaves by itself.
             var showIntro = window.FindFirstDescendant(cf => cf.ByAutomationId("settings-show-intro"));
             showIntro.ShouldNotBeNull();

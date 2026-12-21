@@ -33,7 +33,7 @@ Baixe em [Releases](https://github.com/Liondarkz/noru-game-hub/releases/latest):
 Para conferir o download, compare o resultado deste comando com o `SHA256SUMS.txt` da mesma versão:
 
 ```powershell
-Get-FileHash .\NORU-GAME-HUB-0.8.0-instalador.exe
+Get-FileHash .\NORU-GAME-HUB-0.9.0-instalador.exe
 ```
 
 ## 2. Primeira abertura
@@ -199,7 +199,7 @@ Na LG:
 4. No Moonlight, use 1080p, 60 FPS, codec HEVC (ou H.264, se a TV não aceitar) e 30 Mbps. Em porta de 100 Mbps, não passe de 40.
 5. Use **Diagnosticar rede** para conferir. No cabo, o normal é menos de 2 ms e nenhuma perda.
 
-> ⚠️ **"Aplicar configuração recomendada…" é só para placas de vídeo AMD.** Com NVIDIA ou Intel, não use: o Sunshine já escolhe o encoder sozinho. Se já aplicou, volte o *encoder* para automático no painel do Sunshine.
+> **"Aplicar configuração recomendada…" só aparece com placa de vídeo AMD.** Com NVIDIA ou Intel não há o que configurar: o Sunshine já escolhe o encoder sozinho. Se você aplicou essa configuração na versão 0.8.0 sem ter uma AMD, volte o *encoder* para automático no painel do Sunshine.
 
 Se você mudar o NORU de pasta, ou trocar a versão portátil pela instalada, sincronize de novo.
 
@@ -219,6 +219,7 @@ Depois de mudar, clique em **Salvar configurações** no fim da página.
 | Procurar jogos de outros launchers no catálogo da Steam | Ligada |
 | Mostrar a abertura com a logo | Desligada |
 | Reduzir animações | Desligada |
+| Avisar quando sair uma versão nova do NORU | Ligada |
 
 ## 10. Seus dados, backup e atualização
 
@@ -226,10 +227,14 @@ Depois de mudar, clique em **Salvar configurações** no fim da página.
 
 **Backup:** feche o NORU e copie a pasta de dados inteira. A chave do SteamGridDB e a senha do Sunshine são criptografadas para o seu usuário do Windows; em outro PC, digite-as de novo.
 
-**Atualizar:** o NORU ainda não avisa sobre versões novas; veja em Releases.
+**Atualizar:** quando sai uma versão nova, aparece um botão no fim do menu, como **Versão 0.9.1 disponível**. Clique nele para ver as novidades. Seus jogos e seu tempo de jogo são mantidos.
 
-- Instalador: feche o NORU e execute o novo por cima.
-- Portátil: extraia a versão nova e copie a sua pasta `Data` antiga para dentro dela.
+- **Instalador:** clique em **Atualizar agora**. O NORU baixa o arquivo, confere se ele é igual ao publicado, fecha, instala e abre de novo.
+- **Portátil:** clique em **Abrir página de download**, extraia a versão nova e, com o NORU fechado, copie a sua pasta `Data` antiga para dentro dela.
+
+Nada é instalado sem você clicar, e o aviso não aparece durante um jogo. **Agora não** esconde o aviso até você abrir o NORU de novo. Para procurar na hora ou desligar o aviso, use **Configurações → Atualizações**.
+
+**Vindo da 0.8.0:** ela ainda não tem o aviso. Baixe a versão nova em Releases uma vez: feche o NORU e execute o instalador por cima, ou copie a pasta `Data` na portátil.
 
 **Desinstalar:** pelo Windows, em Aplicativos instalados. Sua biblioteca continua em `%LOCALAPPDATA%\NORU`; apague essa pasta se não quiser mais. Seus jogos não são tocados.
 
@@ -237,7 +242,8 @@ Depois de mudar, clique em **Salvar configurações** no fim da página.
 
 - O NORU não tem conta, anúncios nem coleta de dados. A biblioteca fica no seu PC.
 - Para buscar capas e descrições, ele consulta a Steam, o SteamGridDB (se você pôs uma chave) e as capas do libretro no GitHub. Esses serviços recebem o nome ou o código do jogo, e o seu IP, como em qualquer site.
-- Para não buscar nada sozinho, desligue **Baixar capas e informações automaticamente**.
+- Uma vez por dia, ele pergunta ao GitHub se há uma versão nova. Nada seu é enviado; o GitHub só recebe o seu IP. Dá para desligar em **Configurações → Atualizações**.
+- Para não buscar capas sozinho, desligue **Baixar capas e informações automaticamente**.
 - Senhas e chaves nunca vão para os logs.
 
 ## 12. Problemas comuns
