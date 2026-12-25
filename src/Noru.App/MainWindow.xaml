@@ -4,6 +4,7 @@
         xmlns:app="clr-namespace:Noru.App"
         xmlns:vm="clr-namespace:Noru.App.ViewModels"
         xmlns:views="clr-namespace:Noru.App.Views"
+        xmlns:bp="clr-namespace:Noru.BigPicture;assembly=Noru.BigPicture"
         Title="NORU GAME HUB" Width="1440" Height="900" MinWidth="1024" MinHeight="640"
         Background="{StaticResource BgBrush}" WindowStartupLocation="CenterScreen">
     <Window.Resources>
@@ -71,6 +72,7 @@
         </Border>
 
         <!-- Content -->
+        <bp:AmbientBackground Grid.Column="1" Palette="{DynamicResource AccentGradientBrush}" />
         <Grid Grid.Column="1">
             <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" Focusable="False" />
         </Grid>

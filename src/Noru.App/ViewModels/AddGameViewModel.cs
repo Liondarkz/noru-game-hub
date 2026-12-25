@@ -1,9 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
-using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +25,8 @@ public sealed partial class AddGameViewModel(
     IDbContextFactory<NoruDbContext> factory,
     IDialogService dialogs,
     INavigationService navigation,
+    DownloadsMonitor downloads,
+    SuggestionService suggestions,
     ILogger<AddGameViewModel> logger) : PageViewModel
 {
     private List<ShortcutChoice> _all = [];
@@ -50,7 +49,7 @@ public sealed partial class AddGameViewModel(
             var self = Environment.ProcessPath;
             _all = await Task.Run(() => items
                 .Where(i => !Same(i.Target, self) && !known.Any(k => Same(k.ExecutablePath, i.Target) && (k.Arguments ?? string.Empty) == (i.Arguments ?? string.Empty)))
-                .Select(i => new ShortcutChoice(i, LoadIcon(i.Target))).ToList(), ct);
+                .Select(i => new ShortcutChoice(i, SuggestionService.LoadIcon(i.Target))).ToList(), ct);
             Message = null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
@@ -94,6 +93,8 @@ public sealed partial class AddGameViewModel(
             && dialogs.Confirm("Este jogo abre por um launcher", "Este arquivo parece ser um launcher, que abre antes do jogo.\n\n" +
                 "Quer escolher agora o executável do jogo? Assim o tempo só conta com o jogo aberto. Se não souber qual é, escolha Não: dá para fazer isso depois, na página do jogo."))
             await SetGameExecutableAsync(gameId, exe);
+        await downloads.StartAsync(); // cover, when automatic downloads are on
+        _ = suggestions.RefreshAsync();
         navigation.ShowGame(gameId);
     }
 
@@ -107,20 +108,4 @@ public sealed partial class AddGameViewModel(
     }
 
     private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-
-    private static BitmapSource? LoadIcon(string exe)
-    {
-        try
-        {
-            using var icon = System.Drawing.Icon.ExtractAssociatedIcon(exe);
-            if (icon is null) return null;
-            var image = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-            image.Freeze();
-            return image;
-        }
-        catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException)
-        {
-            return null;
-        }
-    }
 }

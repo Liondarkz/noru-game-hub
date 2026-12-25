@@ -33,7 +33,7 @@ Baixe em [Releases](https://github.com/Liondarkz/noru-game-hub/releases/latest):
 Para conferir o download, compare o resultado deste comando com o `SHA256SUMS.txt` da mesma versão:
 
 ```powershell
-Get-FileHash .\NORU-GAME-HUB-0.9.1-instalador.exe
+Get-FileHash .\NORU-GAME-HUB-0.11.0-instalador.exe
 ```
 
 ## 2. Primeira abertura
@@ -64,6 +64,8 @@ Menu da esquerda:
 - Ele procura ao abrir, se a última busca automática tiver mais de 6 horas. Para procurar na hora: **Minha Biblioteca → Procurar jogos**.
 - Com o NORU aberto, um jogo da **Steam** aparece segundos depois de terminar de instalar. Nas outras lojas, use **Procurar jogos**.
 - Jogos que você possui mas não instalou não aparecem.
+
+**Sugestões.** Em **Minha Biblioteca**, o NORU mostra os programas que parecem jogos e ainda não estão na lista, a partir dos seus atalhos e dos jogos que o próprio Windows já reconheceu. Clique em **Adicionar** ou em **Não é jogo** (ele não sugere mais). **Agora não** esconde a lista até você abrir o NORU de novo. Nada entra sem o seu clique.
 
 **Um jogo avulso.** **Minha Biblioteca → Adicionar jogo** mostra os atalhos da área de trabalho e do menu Iniciar: ache o jogo e clique em **Adicionar**. Se ele não estiver na lista, use **Escolher outro arquivo…** e aponte o `.exe`.
 
@@ -201,6 +203,8 @@ Na LG:
 4. No Moonlight, use 1080p, 60 FPS, codec HEVC (ou H.264, se a TV não aceitar) e 30 Mbps. Em porta de 100 Mbps, não passe de 40.
 5. Use **Diagnosticar rede** para conferir. No cabo, o normal é menos de 2 ms e nenhuma perda.
 
+**Monitor acima de 60 Hz?** Em **Jogar na TV → 4. Perfil**, clique em **Igualar o monitor à TV…**. Durante a transmissão, o Sunshine passa o monitor para a taxa pedida pela TV e, ao desconectar, volta à de antes. Depois de aplicar, reinicie o Sunshine. O botão só aparece quando há o que ajustar.
+
 > **"Aplicar configuração recomendada…" só aparece com placa de vídeo AMD.** Com NVIDIA ou Intel não há o que configurar: o Sunshine já escolhe o encoder sozinho. Se você aplicou essa configuração na versão 0.8.0 sem ter uma AMD, volte o *encoder* para automático no painel do Sunshine.
 
 Se você mudar o NORU de pasta, ou trocar a versão portátil pela instalada, sincronize de novo.
@@ -220,6 +224,7 @@ Depois de mudar, clique em **Salvar configurações** no fim da página.
 | Baixar capas e informações automaticamente | Ligada |
 | Procurar jogos de outros launchers no catálogo da Steam | Ligada |
 | Mostrar a abertura com a logo | Desligada |
+| Fundo animado (para quando o NORU não está na frente) | Ligada |
 | Reduzir animações | Desligada |
 | Avisar quando sair uma versão nova do NORU | Ligada |
 | Ao fechar a janela, deixar o NORU na bandeja | Desligada |
@@ -233,7 +238,7 @@ Depois de mudar, clique em **Salvar configurações** no fim da página.
 
 **Backup:** feche o NORU e copie a pasta de dados inteira. A chave do SteamGridDB e a senha do Sunshine são criptografadas para o seu usuário do Windows; em outro PC, digite-as de novo.
 
-**Atualizar:** quando sai uma versão nova, aparece um botão no fim do menu, como **Versão 0.9.1 disponível**. Clique nele para ver as novidades. Seus jogos e seu tempo de jogo são mantidos.
+**Atualizar:** quando sai uma versão nova, aparece um botão no fim do menu, como **Versão 0.11.0 disponível**. Clique nele para ver as novidades. Seus jogos e seu tempo de jogo são mantidos.
 
 - **Instalador:** clique em **Atualizar agora**. O NORU baixa o arquivo, confere se ele é igual ao publicado, fecha, instala e abre de novo.
 - **Portátil:** clique em **Abrir página de download**, extraia a versão nova e, com o NORU fechado, copie a sua pasta `Data` antiga para dentro dela.

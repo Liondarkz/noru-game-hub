@@ -94,6 +94,11 @@ public sealed partial class TvViewModel(
     [ObservableProperty] public partial string ProfileText { get; set; } = string.Empty;
     [ObservableProperty] public partial string? EncoderMessage { get; set; }
     [ObservableProperty] public partial bool EncoderMatches { get; set; }
+    /// <summary>What the monitor does while streaming, with the refresh rate read from Windows.</summary>
+    [ObservableProperty] public partial string DisplayText { get; set; } = string.Empty;
+    [ObservableProperty] public partial string? DisplayMessage { get; set; }
+    [ObservableProperty] public partial bool CanMatchDisplay { get; set; }
+    [ObservableProperty] public partial bool DisplayMatched { get; set; }
     [ObservableProperty] public partial int SyncModeIndex { get; set; }
     [ObservableProperty] public partial string? SyncMessage { get; set; }
 
@@ -129,6 +134,7 @@ public sealed partial class TvViewModel(
         UpdateProfileText();
         SyncModeIndex = await streaming.GetSyncModeAsync(ct);
         await LoadEncoderAsync(ct);
+        await LoadDisplayAsync(ct);
         await LoadLinksAsync(ct);
         await LoadEventsAsync(ct);
         _loaded = true;
@@ -161,6 +167,7 @@ public sealed partial class TvViewModel(
     {
         await RefreshStatusAsync(CancellationToken.None);
         await LoadEncoderAsync(CancellationToken.None);
+        await LoadDisplayAsync(CancellationToken.None);
         await LoadEventsAsync(CancellationToken.None);
         if (HasCredentials && SunshineRunning) await RefreshPairingSafeAsync(CancellationToken.None);
     }
@@ -320,6 +327,36 @@ public sealed partial class TvViewModel(
         {
             EncoderMessage = (await streaming.ApplyRecommendedEncoderAsync()).Message;
             await LoadEncoderAsync(CancellationToken.None);
+        }
+        finally { IsBusy = false; }
+    }
+
+    private async Task LoadDisplayAsync(CancellationToken ct)
+    {
+        var state = await streaming.GetDisplayMatchAsync(ct);
+        var monitor = await Task.Run(MonitorProbe.Read, ct);
+        DisplayText = DisplayMatch.Describe(monitor, state);
+        DisplayMatched = state == DisplayMatchState.On;
+        CanMatchDisplay = SunshineInstalled && state == DisplayMatchState.Off && monitor is { Offers60: true, Is60: false };
+    }
+
+    [RelayCommand]
+    private Task MatchDisplayAsync() => ChangeDisplayMatchAsync(true, "Igualar o monitor à TV",
+        "O NORU vai salvar no Sunshine: ao começar a transmitir, passar o monitor para a taxa pedida pela TV e, ao desconectar, voltar à taxa de antes. " +
+        "A imagem do monitor pode piscar nessas duas horas. Resolução, HDR e as outras configurações ficam como estão. Continuar?");
+
+    [RelayCommand]
+    private Task UnmatchDisplayAsync() => ChangeDisplayMatchAsync(false, "Parar de igualar o monitor",
+        "O Sunshine deixará de mudar a taxa do monitor durante a transmissão. As outras configurações ficam como estão. Continuar?");
+
+    private async Task ChangeDisplayMatchAsync(bool on, string title, string question)
+    {
+        if (!dialogs.Confirm(title, question)) return;
+        IsBusy = true;
+        try
+        {
+            DisplayMessage = (await streaming.SetDisplayMatchAsync(on)).Message;
+            await LoadDisplayAsync(CancellationToken.None);
         }
         finally { IsBusy = false; }
     }

@@ -74,6 +74,63 @@ public sealed class SunshineFilesTests
     }
 }
 
+public sealed class DisplayMatchTests
+{
+    private static Dictionary<string, string> Conf(params (string Key, string Value)[] values) => values.ToDictionary(v => v.Key, v => v.Value);
+
+    [Fact]
+    public void Turning_on_changes_only_the_refresh_rate_and_can_be_undone()
+    {
+        var before = Conf(("sunshine_name", "PC"), ("encoder", "amdvce"));
+        DisplayMatch.State(before).ShouldBe(DisplayMatchState.Off);
+
+        var on = DisplayMatch.Enable(before);
+        DisplayMatch.State(on).ShouldBe(DisplayMatchState.On);
+        on["sunshine_name"].ShouldBe("PC");
+        on["encoder"].ShouldBe("amdvce");
+        on["dd_configuration_option"].ShouldBe("verify_only");
+        on["dd_refresh_rate_option"].ShouldBe("auto");
+        on["dd_resolution_option"].ShouldBe("disabled");
+        on["dd_hdr_option"].ShouldBe("disabled");
+        on["dd_config_revert_on_disconnect"].ShouldBe("enabled");
+
+        var off = DisplayMatch.Disable(on);
+        DisplayMatch.State(off).ShouldBe(DisplayMatchState.Off);
+        off["encoder"].ShouldBe("amdvce");
+        DisplayMatch.State(DisplayMatch.Enable(off)).ShouldBe(DisplayMatchState.On);
+    }
+
+    [Fact]
+    public void A_monitor_setup_the_user_already_made_in_Sunshine_is_kept()
+    {
+        var mine = Conf(("dd_configuration_option", "ensure_only_display"), ("dd_refresh_rate_option", "disabled"), ("dd_resolution_option", "auto"));
+        DisplayMatch.State(mine).ShouldBe(DisplayMatchState.Off);
+        var on = DisplayMatch.Enable(mine);
+        on["dd_configuration_option"].ShouldBe("ensure_only_display");
+        on["dd_resolution_option"].ShouldBe("auto");
+        on.ShouldNotContainKey("dd_hdr_option");
+        DisplayMatch.State(on).ShouldBe(DisplayMatchState.On);
+        var off = DisplayMatch.Disable(on);
+        off["dd_configuration_option"].ShouldBe("ensure_only_display");
+        DisplayMatch.State(off).ShouldBe(DisplayMatchState.Off);
+
+        DisplayMatch.State(Conf(("dd_configuration_option", "verify_only"), ("dd_refresh_rate_option", "manual"))).ShouldBe(DisplayMatchState.Custom);
+        DisplayMatch.State(Conf(("dd_configuration_option", "verify_only"))).ShouldBe(DisplayMatchState.On); // "auto" is Sunshine's default
+    }
+
+    [Theory]
+    [InlineData(100, "48,60,100", "100 Hz", "pode igualar")]
+    [InlineData(60, "60,100", "60 Hz", "não há o que ajustar")]
+    [InlineData(59, "59", "59 Hz", "não há o que ajustar")]
+    [InlineData(144, "120,144", "144 Hz", "não oferece 60 Hz")]
+    public void Says_what_applies_to_this_monitor(int hz, string rates, string shown, string advice)
+    {
+        var text = DisplayMatch.Describe(new MonitorInfo(1920, 1080, hz, rates.Split(',').Select(int.Parse).ToList()), DisplayMatchState.Off);
+        text.ShouldContain(shown);
+        text.ShouldContain(advice);
+    }
+}
+
 public sealed class CertificatePinTests
 {
     private static X509Certificate2 SelfSigned(string name)

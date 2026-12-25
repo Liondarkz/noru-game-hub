@@ -162,6 +162,8 @@ public partial class App : Application
                 services.AddSingleton<LibraryManager>();
                 services.AddSingleton<Noru.GameScanner.Providers.SteamInstallWatcher>();
                 services.AddSingleton<LibraryScanService>();
+                services.AddSingleton<GameSuggester>();
+                services.AddSingleton<SuggestionService>();
                 services.AddSingleton<IDialogService, DialogService>();
                 // Phase 3: covers and metadata
                 services.AddSingleton(_ => NoruHttp.CreateClient());

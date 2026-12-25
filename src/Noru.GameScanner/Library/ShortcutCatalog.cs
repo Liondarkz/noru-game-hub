@@ -5,10 +5,13 @@ using Noru.Core.Scanning;
 
 namespace Noru.GameScanner.Library;
 
-/// <summary>A Windows shortcut that starts a program.</summary>
-public sealed record ShortcutItem(string Title, string Target, string? Arguments, string? WorkingDirectory, bool OnDesktop)
+public enum ShortcutOrigin { Desktop, StartMenu, Windows }
+
+/// <summary>A program the user can start: from a shortcut, or from the list of games Windows keeps.</summary>
+public sealed record ShortcutItem(string Title, string Target, string? Arguments, string? WorkingDirectory, ShortcutOrigin From)
 {
-    public string Origin => OnDesktop ? "Área de trabalho" : "Menu Iniciar";
+    public bool OnDesktop => From == ShortcutOrigin.Desktop;
+    public string Origin => From switch { ShortcutOrigin.Desktop => "Área de trabalho", ShortcutOrigin.StartMenu => "Menu Iniciar", _ => "Visto pelo Windows" };
 }
 
 /// <summary>Lists the shortcuts of the desktop and the Start menu, for the user to choose from. Read-only: never repairs or changes one.</summary>
@@ -83,7 +86,7 @@ public static class ShortcutCatalog
             shell.GetWorkingDirectory(text, text.Capacity);
             var dir = PathNormalizer.Clean(Environment.ExpandEnvironmentVariables(text.ToString()));
             return new ShortcutItem(Path.GetFileNameWithoutExtension(file), target, arguments.Length == 0 ? null : arguments,
-                dir is not null && Directory.Exists(dir) ? dir : null, desktop);
+                dir is not null && Directory.Exists(dir) ? dir : null, desktop ? ShortcutOrigin.Desktop : ShortcutOrigin.StartMenu);
         }
         catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException or ArgumentException)
         {

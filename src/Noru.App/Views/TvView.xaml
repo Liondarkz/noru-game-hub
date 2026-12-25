@@ -161,6 +161,15 @@
                         <TextBlock Text="✔ Já está na configuração recomendada." Foreground="#4ADE80" Visibility="{Binding EncoderMatches, Converter={StaticResource Vis}}" />
                     </StackPanel>
                     <TextBlock Text="{Binding EncoderMessage}" Style="{StaticResource Small}" Margin="0,8,0,0" Visibility="{Binding EncoderMessage, Converter={StaticResource Vis}}" />
+                    <TextBlock Text="Monitor durante a transmissão" Style="{StaticResource Label}" />
+                    <TextBlock Text="{Binding DisplayText}" Style="{StaticResource Body}" TextWrapping="Wrap" AutomationProperties.AutomationId="tv-display" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="Igualar o monitor à TV…" Style="{StaticResource SecondaryButton}" Command="{Binding MatchDisplayCommand}" IsEnabled="{Binding HasCredentials}"
+                                Visibility="{Binding CanMatchDisplay, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="tv-display-match" />
+                        <Button Content="Parar de igualar…" Style="{StaticResource SecondaryButton}" Command="{Binding UnmatchDisplayCommand}" IsEnabled="{Binding HasCredentials}"
+                                Visibility="{Binding DisplayMatched, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="tv-display-unmatch" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding DisplayMessage}" Style="{StaticResource Small}" Margin="0,8,0,0" Visibility="{Binding DisplayMessage, Converter={StaticResource Vis}}" />
                 </StackPanel>
             </Border>
 

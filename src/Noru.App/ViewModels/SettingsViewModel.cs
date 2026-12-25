@@ -99,6 +99,7 @@ public sealed partial class SettingsViewModel(
 
     [ObservableProperty] public partial AccentOption? SelectedAccent { get; set; }
     [ObservableProperty] public partial bool ReduceAnimations { get; set; }
+    [ObservableProperty] public partial bool AnimatedBackground { get; set; }
     [ObservableProperty] public partial bool ShowIntro { get; set; }
     [ObservableProperty] public partial bool ScanOnStartup { get; set; }
     [ObservableProperty] public partial bool PeriodicScan { get; set; }
@@ -138,6 +139,7 @@ public sealed partial class SettingsViewModel(
 
         SelectedAccent = Accents.FirstOrDefault(a => a.Key == _appearance.Accent) ?? Accents[0];
         ReduceAnimations = _appearance.ReduceAnimations;
+        AnimatedBackground = _appearance.AnimatedBackground;
         ShowIntro = _appearance.ShowIntro;
         ScanOnStartup = _library.ScanOnStartup;
         PeriodicScan = _library.PeriodicScan;
@@ -170,6 +172,7 @@ public sealed partial class SettingsViewModel(
         {
             _appearance.Accent = SelectedAccent?.Key ?? "violet";
             _appearance.ReduceAnimations = ReduceAnimations;
+            _appearance.AnimatedBackground = AnimatedBackground;
             _appearance.ShowIntro = ShowIntro;
             _library.ScanOnStartup = ScanOnStartup;
             _library.PeriodicScan = PeriodicScan;
@@ -188,7 +191,7 @@ public sealed partial class SettingsViewModel(
             await settings.SetAsync(SettingKeys.Appearance, _appearance);
             await settings.SetAsync(SettingKeys.Library, _library);
             await settings.SetAsync(SettingKeys.Diagnostics, _diagnostics);
-            Motion.Reduced = ReduceAnimations;
+            ThemeService.ApplyMotion(_appearance);
             LogLevelApplier.Apply(SelectedLogLevel);
             logger.LogInformation("Settings saved");
             StatusMessage = $"Configurações salvas às {DateTime.Now:HH:mm:ss}.";

@@ -35,7 +35,7 @@ Download from [Releases](https://github.com/Liondarkz/noru-game-hub/releases/lat
 To check your download, compare the result of this command with `SHA256SUMS.txt` from the same release:
 
 ```powershell
-Get-FileHash .\NORU-GAME-HUB-0.9.1-instalador.exe
+Get-FileHash .\NORU-GAME-HUB-0.11.0-instalador.exe
 ```
 
 ## 2. First launch
@@ -66,6 +66,8 @@ The menu on the left:
 - It scans when it opens, if the last automatic scan was more than 6 hours ago. To scan right away: **Minha Biblioteca → Procurar jogos** (Find games).
 - While NORU is open, a **Steam** game shows up seconds after it finishes installing. For other stores, use **Procurar jogos**.
 - Games you own but haven't installed don't appear.
+
+**Suggestions.** In **Minha Biblioteca** (My library), NORU shows programs that look like games and aren't on the list yet, based on your shortcuts and on the games Windows itself has recognized. Click **Adicionar** (Add) or **Não é jogo** (Not a game; it won't be suggested again). **Agora não** (Not now) hides the list until you open NORU again. Nothing is added without your click.
 
 **A single standalone game.** **Minha Biblioteca → Adicionar jogo** (My library → Add game) lists the shortcuts on your desktop and Start menu: find the game and click **Adicionar** (Add). If it isn't there, use **Escolher outro arquivo…** (Choose another file) and pick the `.exe`.
 
@@ -205,6 +207,8 @@ On LG:
 4. In Moonlight, use 1080p, 60 FPS, HEVC (or H.264 if your TV doesn't support it) and 30 Mbps. On a 100 Mbps port, stay at 40 or below.
 5. Use **Diagnosticar rede** (Diagnose network) to check. On a wired network, under 2 ms with no loss is normal.
 
+**Monitor above 60 Hz?** In **Jogar na TV → 4. Perfil** (Play on TV → 4. Profile), click **Igualar o monitor à TV…** (Match the monitor to the TV). While streaming, Sunshine switches the monitor to the rate the TV asked for, and puts it back when the TV disconnects. Restart Sunshine after applying it. The button only shows up when there is something to adjust.
+
 > **"Aplicar configuração recomendada…" (Apply recommended settings) only appears with an AMD graphics card.** With NVIDIA or Intel there is nothing to set up: Sunshine already picks the encoder by itself. If you applied it in version 0.8.0 without an AMD card, set the *encoder* back to automatic in Sunshine's web panel.
 
 If you move NORU to another folder, or switch from portable to installed, sync again.
@@ -224,6 +228,7 @@ After changing something, click **Salvar configurações** (Save settings) at th
 | Baixar capas e informações automaticamente | Download covers and details automatically | On |
 | Procurar jogos de outros launchers no catálogo da Steam | Look up other launchers' games in the Steam catalog | On |
 | Mostrar a abertura com a logo | Show the logo intro | Off |
+| Fundo animado | Animated background (stops while NORU isn't in front) | On |
 | Reduzir animações | Reduce animations | Off |
 | Avisar quando sair uma versão nova do NORU | Tell me when a new NORU version comes out | On |
 | Ao fechar a janela, deixar o NORU na bandeja | Keep NORU in the tray when the window is closed | Off |
@@ -237,7 +242,7 @@ After changing something, click **Salvar configurações** (Save settings) at th
 
 **Backup:** close NORU and copy the whole data folder. Your SteamGridDB key and Sunshine password are encrypted for your Windows user; on another PC, enter them again.
 
-**Update:** when a new version comes out, a button such as **Versão 0.9.1 disponível** (Version 0.9.1 available) appears at the bottom of the menu. Click it to see what's new. Your games and play time are kept.
+**Update:** when a new version comes out, a button such as **Versão 0.11.0 disponível** (Version 0.11.0 available) appears at the bottom of the menu. Click it to see what's new. Your games and play time are kept.
 
 - **Installer:** click **Atualizar agora** (Update now). NORU downloads the file, checks that it matches the published one, closes, installs it and opens again.
 - **Portable:** click **Abrir página de download** (Open download page), extract the new version and, with NORU closed, copy your old `Data` folder into it.

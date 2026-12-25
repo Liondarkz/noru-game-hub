@@ -168,19 +168,45 @@ public sealed class StreamingService(
         var install = host.Find();
         if (install is null) return new(false, "Sunshine não encontrado.");
         if (!(await GetStatusAsync(ct)).Encoders.UsesAmd) return new(false, "Esta configuração é só para placas AMD, e o Sunshine não detectou o encoder da AMD neste PC. Nada foi alterado.");
+        if (await ChangeConfigAsync(install, EncoderSettings.Merge, ct) is { } error) return new(false, error);
+        logger.LogInformation("Applied recommended AMF settings to Sunshine");
+        return new(true, "Configuração do encoder salva no Sunshine. Ela vale a partir do próximo início do Sunshine (reinicie-o pela bandeja, ou o PC).");
+    }
+
+    /// <summary>Rewrites Sunshine's settings through its API, starting from the ones the user has. Returns the error, or null.</summary>
+    private async Task<string?> ChangeConfigAsync(SunshineInstall install, Func<IReadOnlyDictionary<string, string>, Dictionary<string, string>> change, CancellationToken ct)
+    {
         var text = await SunshineFiles.ReadSharedAsync(install.ConfPath, ct);
-        if (text is null) return new(false, "Não consegui ler o sunshine.conf para preservar suas configurações. Nada foi alterado.");
-        var merged = EncoderSettings.Merge(SunshineFiles.ParseConf(text));
+        if (text is null) return "Não consegui ler o sunshine.conf para preservar suas configurações. Nada foi alterado.";
+        var values = change(SunshineFiles.ParseConf(text));
         try
         {
-            await WithClientAsync(async (c, t) => { await c.SaveConfigAsync(merged, t); return true; }, ct);
+            await WithClientAsync(async (c, t) => { await c.SaveConfigAsync(values, t); return true; }, ct);
+            return null;
         }
         catch (SunshineApiException ex)
         {
-            return new(false, ex.Message);
+            return ex.Message;
         }
-        logger.LogInformation("Applied recommended AMF settings to Sunshine");
-        return new(true, "Configuração do encoder salva no Sunshine. Ela vale a partir do próximo início do Sunshine (reinicie-o pela bandeja, ou o PC).");
+    }
+
+    // ---------------- Monitor refresh rate while streaming ----------------
+
+    public async Task<DisplayMatchState> GetDisplayMatchAsync(CancellationToken ct = default)
+    {
+        var install = host.Find();
+        var text = install is null ? null : await SunshineFiles.ReadSharedAsync(install.ConfPath, ct);
+        return DisplayMatch.State(SunshineFiles.ParseConf(text ?? string.Empty));
+    }
+
+    public async Task<StreamingResult> SetDisplayMatchAsync(bool on, CancellationToken ct = default)
+    {
+        var install = host.Find();
+        if (install is null) return new(false, "Sunshine não encontrado.");
+        if (await ChangeConfigAsync(install, on ? DisplayMatch.Enable : DisplayMatch.Disable, ct) is { } error) return new(false, error);
+        logger.LogInformation("Monitor refresh rate match in Sunshine: {On}", on);
+        return new(true, (on ? "Pronto: o monitor vai acompanhar a TV durante a transmissão." : "Pronto: o Sunshine não vai mais mudar a taxa do monitor.") +
+            " Vale a partir do próximo início do Sunshine (reinicie-o pela bandeja, ou o PC).");
     }
 
     // ---------------- Apps (games → Sunshine) ----------------

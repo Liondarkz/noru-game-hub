@@ -5,6 +5,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Noru.BigPicture.Input;
 using Noru.BigPicture.ViewModels;
@@ -21,6 +23,9 @@ public partial class BigPictureWindow : Window
     private readonly DispatcherTimer _timer;
     private IInputElement? _lastTile;
     private int _toastTicks;
+    private readonly DispatcherTimer _backdropDelay = new() { Interval = TimeSpan.FromMilliseconds(260) };
+    private string? _backdropPath;
+    private bool _backdropOnB;
 
     public BigPictureWindow(BigPictureViewModel vm, GamepadService gamepad)
     {
@@ -31,7 +36,13 @@ public partial class BigPictureWindow : Window
 
         vm.FocusRequested += (_, target) => Dispatcher.BeginInvoke(() => FocusTo(target), DispatcherPriority.Loaded);
         vm.ExitRequested += (_, _) => Close();
-        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(BigPictureViewModel.Toast)) _toastTicks = 0; };
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(BigPictureViewModel.Toast)) _toastTicks = 0;
+            if (e.PropertyName == nameof(BigPictureViewModel.Detail) && vm.Detail is not null && AmbientBackground.MotionAllowed)
+                DetailLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
+        };
+        _backdropDelay.Tick += async (_, _) => await ShowBackdropAsync();
         gamepad.ActionRaised += OnPadAction;
         gamepad.ButtonPressed += OnPadButton;
         gamepad.ConnectionChanged += (_, n) => Dispatcher.BeginInvoke(() => _vm.SetControllers(n));
@@ -54,6 +65,7 @@ public partial class BigPictureWindow : Window
         Closed += (_, _) =>
         {
             _timer.Stop();
+            _backdropDelay.Stop();
             gamepad.ActionRaised -= OnPadAction;
             gamepad.ButtonPressed -= OnPadButton;
         };
@@ -146,8 +158,34 @@ public partial class BigPictureWindow : Window
     {
         if (e.NewFocus is not FrameworkElement fe) return;
         if (fe.DataContext is BpGameItem && _vm.Detail is null) _lastTile = fe;
+        if (fe.DataContext is BpGameItem game && AmbientBackground.ShowDecoration)
+        {
+            _wantedBackdrop = game.BackgroundPath;
+            _backdropDelay.Stop(); // only where the focus rests: crossing a row does not load every game
+            _backdropDelay.Start();
+        }
         // Keep the focused element visible with some room around it (carousels and grid scroll with focus).
         fe.BringIntoView(new Rect(-60, -80, fe.ActualWidth + 120, fe.ActualHeight + 160));
+    }
+
+    // ---------------- Backdrop ----------------
+
+    private string? _wantedBackdrop;
+
+    private async Task ShowBackdropAsync()
+    {
+        _backdropDelay.Stop();
+        var path = _wantedBackdrop;
+        if (path == _backdropPath) return;
+        var image = path is null ? null : await Task.Run(() => new ImageConverter().Convert(path, typeof(ImageSource), "1280", System.Globalization.CultureInfo.InvariantCulture) as BitmapSource);
+        if (path != _wantedBackdrop) return; // the focus moved on while the file was read
+        _backdropPath = path;
+        var (next, previous) = _backdropOnB ? (BackdropA, BackdropB) : (BackdropB, BackdropA);
+        _backdropOnB = !_backdropOnB;
+        next.Source = image;
+        var duration = TimeSpan.FromMilliseconds(AmbientBackground.MotionAllowed ? 600 : 0);
+        next.BeginAnimation(OpacityProperty, new DoubleAnimation(image is null ? 0 : 0.30, duration));
+        previous.BeginAnimation(OpacityProperty, new DoubleAnimation(0, duration));
     }
 
     // ---------------- Focus targets ----------------

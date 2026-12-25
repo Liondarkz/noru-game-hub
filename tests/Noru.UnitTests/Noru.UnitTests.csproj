@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>$(NoruWindowsTfm)</TargetFramework>
+    <UseWPF>true</UseWPF>
     <IsPackable>false</IsPackable><OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
@@ -25,5 +26,7 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="System.IO" /> <!-- the WPF SDK leaves these two out -->
+    <Using Include="System.Net.Http" />
   </ItemGroup>
 </Project>

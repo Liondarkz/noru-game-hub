@@ -28,7 +28,10 @@
                     <TextBlock Text="Cor de destaque" Style="{StaticResource FieldLabel}" />
                     <ComboBox ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent}" DisplayMemberPath="Name"
                               Width="280" HorizontalAlignment="Left" AutomationProperties.AutomationId="settings-accent" />
-                    <CheckBox Content="Reduzir animações" IsChecked="{Binding ReduceAnimations}" Margin="0,16,0,0" />
+                    <CheckBox Content="Fundo animado" IsChecked="{Binding AnimatedBackground}" Margin="0,16,0,0"
+                              ToolTip="Para sozinho quando o NORU não está na frente, para não gastar nada durante o jogo."
+                              AutomationProperties.AutomationId="settings-animated-background" />
+                    <CheckBox Content="Reduzir animações" IsChecked="{Binding ReduceAnimations}" Margin="0,10,0,0" />
                     <CheckBox Content="Mostrar a abertura com a logo ao iniciar o NORU" IsChecked="{Binding ShowIntro}" Margin="0,10,0,0"
                               AutomationProperties.AutomationId="settings-show-intro" />
                     <Button Content="Ver a abertura" Style="{StaticResource SecondaryButton}" Click="OnPreviewIntro" HorizontalAlignment="Left"

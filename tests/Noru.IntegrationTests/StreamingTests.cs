@@ -284,6 +284,22 @@ public sealed class StreamingServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Matching_the_monitor_keeps_the_users_other_sunshine_settings()
+    {
+        await InitAsync();
+        (await _service.GetDisplayMatchAsync()).ShouldBe(DisplayMatchState.Off);
+        (await _service.SetDisplayMatchAsync(true)).Success.ShouldBeFalse(); // not connected yet
+        _sunshine.LastConfig.ShouldBeNull();
+        await ConnectAsync();
+        (await _service.SetDisplayMatchAsync(true)).Success.ShouldBeTrue();
+        var sent = _sunshine.LastConfig!;
+        sent["sunshine_name"]!.GetValue<string>().ShouldBe("PC-SALA");
+        sent["locale"]!.GetValue<string>().ShouldBe("pt_BR");
+        sent["dd_configuration_option"]!.GetValue<string>().ShouldBe("verify_only");
+        sent["dd_refresh_rate_option"]!.GetValue<string>().ShouldBe("auto");
+    }
+
+    [Fact]
     public async Task Amd_encoder_settings_are_refused_without_an_amd_encoder()
     {
         await InitAsync();

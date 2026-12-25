@@ -4,6 +4,17 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer a partir da primeira
 
 ## [Não lançado]
 
+### 2026-12-25 — v0.11.0: monitor igual à TV
+- Adicionado: em Jogar na TV, configurar o Sunshine para passar o monitor à taxa pedida pela TV só durante a transmissão. Não muda resolução, HDR nem quais monitores estão ligados, e preserva o que o usuário já configurou. Pode ser desfeito no mesmo lugar.
+
+### 2026-12-25 — v0.10.0: fundo animado
+- Adicionado: fundo animado na janela principal e no Big Picture; pausa quando a janela não está na frente. Desligável em Configurações → Aparência; "Reduzir animações" deixa as luzes paradas.
+- Adicionado: capas entram em sequência ao abrir uma página, "● Rodando" pisca três vezes ao aparecer, arte do jogo em foco no fundo do Big Picture.
+
+### 2026-12-25 — v0.9.2: sugestões de jogos
+- Adicionado: Minha Biblioteca sugere programas que parecem jogos e não estão na lista, a partir dos atalhos e dos jogos reconhecidos pelo Windows (somente leitura). Só entra com um clique; "Não é jogo" é lembrado.
+- Alterado: a capa de um jogo adicionado à mão é procurada na hora, com o download automático ligado.
+
 ### 2026-12-21 — v0.9.1: atalhos, launchers próprios e bandeja
 - Adicionado: "Adicionar jogo" lista os atalhos da área de trabalho e do menu Iniciar (somente leitura). Um mesmo launcher com argumentos diferentes pode virar jogos diferentes.
 - Adicionado: executável do jogo para jogos que abrem por launcher; só ele conta tempo. Migração `GameBehindLauncher` (uma coluna nova, com backup automático).

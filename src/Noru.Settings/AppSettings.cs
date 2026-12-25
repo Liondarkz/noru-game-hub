@@ -14,6 +14,7 @@ public static class SettingKeys
     public const string BigPicture = "bigpicture";
     public const string Updates = "updates";
     public const string Tray = "tray";
+    public const string Suggestions = "suggestions";
     /// <summary>Secret (DPAPI) key name for the Sunshine Web UI user name and password.</summary>
     public const string SunshineCredentialsSecret = "sunshine.credentials";
     /// <summary>Secret (DPAPI) key name for the user's SteamGridDB API key.</summary>
@@ -35,6 +36,8 @@ public sealed class AppearanceSettings
     /// <summary>One of the accent keys defined by the theme ("violet", "blue", "cyan").</summary>
     public string Accent { get; set; } = "violet";
     public bool ReduceAnimations { get; set; }
+    /// <summary>Slow lights behind the pages and Big Picture. They stop while another window is in front.</summary>
+    public bool AnimatedBackground { get; set; } = true;
     /// <summary>Opening animation with the NORU logo when the main window opens. Off until the user turns it on.</summary>
     public bool ShowIntro { get; set; }
 }
@@ -62,6 +65,12 @@ public sealed class WindowSettings
     public double Width { get; set; } = 1440;
     public double Height { get; set; } = 900;
     public bool Maximized { get; set; }
+}
+
+/// <summary>Programs the user said are not games ("Não é jogo").</summary>
+public sealed class SuggestionSettings
+{
+    public List<string> Dismissed { get; set; } = [];
 }
 
 /// <summary>What closing and minimizing the main window do. Both off: the usual Windows behaviour.</summary>

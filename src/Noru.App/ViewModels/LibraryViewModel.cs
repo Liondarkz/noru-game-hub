@@ -23,6 +23,7 @@ public sealed partial class LibraryViewModel(
     LibraryScanService scanService,
     INavigationService navigation,
     DownloadsMonitor downloads,
+    SuggestionService suggestions,
     PlayService play) : PageViewModel, IDisposable
 {
     private List<GameTileViewModel> _all = [];
@@ -30,6 +31,7 @@ public sealed partial class LibraryViewModel(
 
     public LibraryMode Mode { get; private set; }
     public LibraryScanService Scan => scanService;
+    public SuggestionService Suggestions => suggestions;
     public bool ShowLibraryTools => Mode == LibraryMode.All;
 
     public override string Title => Mode switch
@@ -89,6 +91,8 @@ public sealed partial class LibraryViewModel(
             scanService.ScanCompleted += OnScanCompleted;
             downloads.GameUpdated += OnGameUpdated;
             play.SessionChanged += OnSessionChanged;
+            suggestions.Added += OnSuggestionAdded;
+            if (Mode == LibraryMode.All) _ = suggestions.EnsureLoadedAsync(); // never delays the page
         }
         await using var db = await factory.CreateDbContextAsync(ct);
         var filter = Mode switch
@@ -116,6 +120,12 @@ public sealed partial class LibraryViewModel(
     }
 
     private void OnScanCompleted(object? sender, Noru.GameScanner.Engine.ScanSummary e) => _ = ReloadAsync();
+
+    private async void OnSuggestionAdded(object? sender, string message)
+    {
+        await ReloadAsync();
+        ActionMessage = message;
+    }
 
     private async void OnGameUpdated(object? sender, Guid gameId)
     {
@@ -211,5 +221,6 @@ public sealed partial class LibraryViewModel(
         scanService.ScanCompleted -= OnScanCompleted;
         downloads.GameUpdated -= OnGameUpdated;
         play.SessionChanged -= OnSessionChanged;
+        suggestions.Added -= OnSuggestionAdded;
     }
 }

@@ -21,7 +21,14 @@ public sealed class ThemeService(ISettingsService settings)
     {
         var appearance = await settings.GetAsync<AppearanceSettings>(SettingKeys.Appearance);
         ApplyAccent(appearance.Accent);
+        ApplyMotion(appearance);
+    }
+
+    public static void ApplyMotion(AppearanceSettings appearance)
+    {
+        ArgumentNullException.ThrowIfNull(appearance);
         Motion.Reduced = appearance.ReduceAnimations;
+        Noru.BigPicture.AmbientBackground.Configure(appearance.AnimatedBackground, appearance.ReduceAnimations);
     }
 
     public static void ApplyAccent(string key)

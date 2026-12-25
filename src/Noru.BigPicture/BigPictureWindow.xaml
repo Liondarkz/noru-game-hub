@@ -112,6 +112,20 @@
     </Window.Resources>
 
     <Grid>
+        <bp:AmbientBackground />
+        <!-- Art of the focused game, faint, behind the covers -->
+        <Grid x:Name="Backdrop" IsHitTestVisible="False" ClipToBounds="True">
+            <Image x:Name="BackdropA" Stretch="UniformToFill" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Image x:Name="BackdropB" Stretch="UniformToFill" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#330B0B12" Offset="0" />
+                        <GradientStop Color="#CC0B0B12" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Grid>
         <!-- ===== Main layout ===== -->
         <DockPanel x:Name="MainLayer">
             <!-- Top bar: brand, sections (LB/RB), controller, clock -->

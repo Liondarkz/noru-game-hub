@@ -29,10 +29,56 @@ public static class Motion
     public static bool GetShown(DependencyObject o) => (bool)o.GetValue(ShownProperty);
     public static void SetShown(DependencyObject o, bool value) => o.SetValue(ShownProperty, value);
 
+    /// <summary>Tiles come in one after the other when a page opens. Later reloads (search, a game ending) do not replay it.</summary>
+    public static readonly DependencyProperty CascadeProperty = DependencyProperty.RegisterAttached(
+        "Cascade", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnCascadeChanged));
+
+    public static bool GetCascade(DependencyObject o) => (bool)o.GetValue(CascadeProperty);
+    public static void SetCascade(DependencyObject o, bool value) => o.SetValue(CascadeProperty, value);
+
+    /// <summary>Three soft blinks when the element shows up ("● Rodando"). It ends: nothing keeps drawing during a game.</summary>
+    public static readonly DependencyProperty PulseProperty = DependencyProperty.RegisterAttached(
+        "Pulse", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnPulseChanged));
+
+    public static bool GetPulse(DependencyObject o) => (bool)o.GetValue(PulseProperty);
+    public static void SetPulse(DependencyObject o, bool value) => o.SetValue(PulseProperty, value);
+
+    private static long _pageOpenedAt = long.MinValue / 2;
+    private static int _cascadeIndex;
+
+    private static void OnCascadeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement el || e.NewValue is not true) return;
+        el.Loaded += (_, _) =>
+        {
+            if (!Enabled || Environment.TickCount64 - _pageOpenedAt > 900) return;
+            var delay = 40 + (Math.Min(_cascadeIndex++, 16) * 28);
+            var rise = new TranslateTransform(0, 18);
+            el.RenderTransform = rise;
+            el.Opacity = 0; // until its turn
+            el.BeginAnimation(UIElement.OpacityProperty, Tween(0, 1, 260, delay));
+            rise.BeginAnimation(TranslateTransform.YProperty, Tween(18, 0, 380, delay));
+        };
+    }
+
+    private static void OnPulseChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not UIElement el || e.NewValue is not true) return;
+        el.IsVisibleChanged += (_, _) =>
+        {
+            if (!el.IsVisible || !Enabled) return;
+            el.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(600))
+            {
+                AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), FillBehavior = FillBehavior.Stop,
+            });
+        };
+    }
+
     /// <summary>Page change: a short fade while the content settles into place.</summary>
     public static void EnterPage(FrameworkElement host)
     {
         ArgumentNullException.ThrowIfNull(host);
+        (_pageOpenedAt, _cascadeIndex) = (Environment.TickCount64, 0);
         if (!Enabled) return;
         var slide = new TranslateTransform();
         host.RenderTransform = slide;
