@@ -99,6 +99,8 @@ public sealed class BigPictureSettings
     public int RepeatIntervalMs { get; set; } = 120;
     /// <summary>Open NORU directly in Big Picture.</summary>
     public bool OpenOnStartup { get; set; }
+    /// <summary>View + Menu held open NORU's menu over any screen while NORU is running.</summary>
+    public bool QuickMenu { get; set; } = true;
 }
 
 public sealed class StreamingSettings

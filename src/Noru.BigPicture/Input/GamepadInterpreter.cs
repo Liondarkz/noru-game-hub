@@ -5,8 +5,8 @@ public enum PadAction
     None = 0,
     Up, Down, Left, Right,
     Confirm, Back, Favorite, Details, Menu, View, PrevSection, NextSection,
-    /// <summary>View + Menu held for a second: bring Big Picture back over a running game (never closes the game).</summary>
-    ReturnToBigPicture,
+    /// <summary>View + Menu held for a second, over anything on the screen: the quick menu.</summary>
+    QuickMenu,
 }
 
 /// <summary>Button layout for the remappable actions. Directions are always D-pad and left stick.</summary>
@@ -134,18 +134,17 @@ public sealed class GamepadInterpreter(ControllerLayout layout, double deadzone 
             _nextRepeat = now + TimeSpan.FromMilliseconds(repeatIntervalMs);
         }
 
-        // View + Menu chord.
-        var menuButton = Layout[PadAction.Menu];
-        var viewButton = Layout[PadAction.View];
-        var chordDown = (buttons & menuButton) != 0 && (buttons & viewButton) != 0;
-        if (chordDown)
+        // View + Menu chord: always these two buttons, whatever the layout, because it works over games. Exactly them:
+        // with LB + RB it is Moonlight's own menu.
+        const GamepadButton chord = GamepadButton.Start | GamepadButton.Back;
+        if ((buttons & chord) == chord) _chordFormed = true;
+        if (buttons == chord)
         {
-            _chordFormed = true;
             _chordSince ??= now;
             if (!_chordFired && now - _chordSince >= ChordHold)
             {
                 _chordFired = true;
-                actions.Add(PadAction.ReturnToBigPicture);
+                actions.Add(PadAction.QuickMenu);
             }
         }
         else _chordSince = null;
@@ -154,14 +153,14 @@ public sealed class GamepadInterpreter(ControllerLayout layout, double deadzone 
         {
             var action = Layout.ActionFor(button);
             if (action == PadAction.None) continue;
-            if (action is PadAction.Menu or PadAction.View)
+            if ((button & chord) != 0)
             {
                 // Fired on release so holding both for the chord does not also open the menu.
                 if ((released & button) != 0 && !_chordFormed) actions.Add(action);
             }
             else if ((pressed & button) != 0) actions.Add(action);
         }
-        if ((buttons & (menuButton | viewButton)) == 0)
+        if ((buttons & chord) == 0)
         {
             _chordFormed = false;
             _chordFired = false;

@@ -35,7 +35,7 @@ Download from [Releases](https://github.com/Liondarkz/noru-game-hub/releases/lat
 To check your download, compare the result of this command with `SHA256SUMS.txt` from the same release:
 
 ```powershell
-Get-FileHash .\NORU-GAME-HUB-0.11.0-instalador.exe
+Get-FileHash .\NORU-GAME-HUB-0.13.0-instalador.exe
 ```
 
 ## 2. First launch
@@ -159,7 +159,7 @@ Open it with **F11** or the **Big Picture (TV)** button. It works with XInput co
 | Menu | Menu (Start) | M |
 | Cover size | View (Select) | V |
 | Change section | LB / RB | Q / E |
-| Return to Big Picture during a game | Hold View + Menu for 1 second | — |
+| NORU's menu over any screen | Hold View + Menu (Select + Start) for 1 second | — |
 
 To change buttons, go to the **Controle** (Controller) section, choose an action and press the new button.
 
@@ -168,6 +168,35 @@ To change buttons, go to the **Controle** (Controller) section, choose an action
 **Always start in full screen:** in the **Controle** section, set **Abrir o NORU no Big Picture** (Open NORU in Big Picture) to Sim (Yes).
 
 Games installed while Big Picture is open appear the next time you open it.
+
+### Controller in the normal window
+
+The controller also works outside Big Picture while NORU's window is in front. The first press only shows the outline of the selected item.
+
+| Action | Controller |
+|---|---|
+| Move | D-pad or left stick |
+| Choose | A |
+| Go back; on a main page, go to the side menu | B |
+| Game page | Y |
+| Change section | LB / RB |
+| Open Big Picture | Menu (Start) |
+
+To type in a field or pick files in Windows' own dialogs, use a keyboard or the mouse mode below.
+
+### Fix problems from the sofa
+
+**NORU's menu:** hold **View + Menu** for 1 second, in any game or screen. From there you can return to the game, go to Big Picture, switch windows, use the controller as a mouse or close a frozen game. NORU always asks before closing anything and only forces it if you choose to. NORU must be running; the tray is fine. To turn it off: **Configurações → Controle** (Settings → Controller).
+
+**Moonlight's mouse (on the TV):** works even when NORU is closed. Turn it on once, before streaming: **Moonlight → Settings → Input → Virtual mouse**.
+
+| While streaming, in Moonlight TV | Controller |
+|---|---|
+| Turn the mouse on or off | LB + right stick click, then release |
+| Move / click / right-click | Right stick / LT / RT |
+| Moonlight's menu (keyboard, disconnect, quit game) | LB + RB + View + Menu, then release |
+
+NORU's mouse has no effect on programs running as administrator, because Windows blocks it. Use Moonlight's there.
 
 ## 8. Play on your TV over the network
 
@@ -242,7 +271,7 @@ After changing something, click **Salvar configurações** (Save settings) at th
 
 **Backup:** close NORU and copy the whole data folder. Your SteamGridDB key and Sunshine password are encrypted for your Windows user; on another PC, enter them again.
 
-**Update:** when a new version comes out, a button such as **Versão 0.11.0 disponível** (Version 0.11.0 available) appears at the bottom of the menu. Click it to see what's new. Your games and play time are kept.
+**Update:** when a new version comes out, a button such as **Versão 0.13.0 disponível** (Version 0.13.0 available) appears at the bottom of the menu. Click it to see what's new. Your games and play time are kept.
 
 - **Installer:** click **Atualizar agora** (Update now). NORU downloads the file, checks that it matches the published one, closes, installs it and opens again.
 - **Portable:** click **Abrir página de download** (Open download page), extract the new version and, with NORU closed, copy your old `Data` folder into it.

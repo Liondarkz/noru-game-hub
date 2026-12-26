@@ -59,7 +59,7 @@ public class GamepadInterpreterTests
     }
 
     [Fact]
-    public void Menu_and_view_fire_on_release_but_the_chord_only_returns_to_big_picture()
+    public void Menu_and_view_fire_on_release_but_the_chord_only_opens_the_quick_menu()
     {
         var p = new GamepadInterpreter(new ControllerLayout());
         p.Update(Pad(GamepadButton.Start), Ms(0)).ShouldBeEmpty();
@@ -67,12 +67,29 @@ public class GamepadInterpreterTests
 
         p.Update(Pad(GamepadButton.Start | GamepadButton.Back), Ms(100)).ShouldBeEmpty();
         p.Update(Pad(GamepadButton.Start | GamepadButton.Back), Ms(700)).ShouldBeEmpty();
-        p.Update(Pad(GamepadButton.Start | GamepadButton.Back), Ms(1150)).ShouldBe([PadAction.ReturnToBigPicture]);
+        p.Update(Pad(GamepadButton.Start | GamepadButton.Back), Ms(1150)).ShouldBe([PadAction.QuickMenu]);
         p.Update(Pad(GamepadButton.Start | GamepadButton.Back), Ms(2500)).ShouldBeEmpty(); // once per hold
         p.Update(Pad(GamepadButton.Start), Ms(2600)).ShouldBeEmpty();
         p.Update(Pad(), Ms(2650)).ShouldBeEmpty(); // releasing after a chord does not open the menu
         p.Update(Pad(GamepadButton.Back), Ms(2700)).ShouldBeEmpty();
         p.Update(Pad(), Ms(2750)).ShouldBe([PadAction.View]);
+    }
+
+    [Fact]
+    public void The_chord_ignores_the_layout_and_leaves_Moonlights_own_shortcut_alone()
+    {
+        var layout = new ControllerLayout();
+        layout.Assign(PadAction.Menu, GamepadButton.X);
+        var p = new GamepadInterpreter(layout);
+        const GamepadButton chord = GamepadButton.Start | GamepadButton.Back;
+        p.Update(Pad(chord), Ms(0));
+        p.Update(Pad(chord), Ms(1050)).ShouldBe([PadAction.QuickMenu]);
+        p.Update(Pad(), Ms(1100)).ShouldBeEmpty();
+
+        // LB + RB + View + Menu opens Moonlight's menu: whatever part of it reaches the PC does nothing here.
+        p.Update(Pad(chord | GamepadButton.LeftShoulder), Ms(2000));
+        p.Update(Pad(chord | GamepadButton.LeftShoulder), Ms(4000)).ShouldNotContain(PadAction.QuickMenu);
+        p.Update(Pad(), Ms(4100)).ShouldBeEmpty();
     }
 
     [Fact]

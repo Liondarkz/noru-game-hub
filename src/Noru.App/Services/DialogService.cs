@@ -16,10 +16,10 @@ public interface IDialogService
 public sealed class DialogService : IDialogService
 {
     public bool Confirm(string title, string message) =>
-        MessageBox.Show(Application.Current.MainWindow, message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+        Views.MessageDialog.Ask(title, message);
 
     public void Info(string title, string message) =>
-        MessageBox.Show(Application.Current.MainWindow, message, title, MessageBoxButton.OK, MessageBoxImage.Information);
+        Views.MessageDialog.Tell(title, message);
 
     public string? PickExecutable(string? initialDirectory = null)
     {

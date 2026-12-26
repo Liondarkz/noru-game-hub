@@ -197,6 +197,17 @@
                 </StackPanel>
             </Border>
 
+            <!-- Everything from the sofa -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Resolver tudo pelo controle" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Body}" TextWrapping="Wrap"
+                               Text="Se algo der errado no jogo, segure Exibir + Menu (Select + Start) por 1 segundo: abre o menu do NORU, com trocar de janela, fechar um jogo travado e usar o controle como mouse. O NORU precisa estar aberto; pode ser na bandeja." />
+                    <TextBlock Style="{StaticResource Body}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="Deixe também o mouse do Moonlight pronto, porque ele não depende do NORU. Na TV, antes de transmitir: Moonlight → Settings → Input → ligue Virtual mouse. Durante a transmissão, aperte LB + analógico direito (clique) e solte: o analógico direito move, LT clica e RT é o botão direito. LB + RB + Exibir + Menu abre o menu do Moonlight, com teclado, desconectar e encerrar o jogo." />
+                </StackPanel>
+            </Border>
+
             <!-- 6. Network + metrics -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                 <StackPanel>

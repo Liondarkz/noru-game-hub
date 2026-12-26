@@ -4,6 +4,15 @@ Formato baseado em Keep a Changelog. Versões seguem SemVer a partir da primeira
 
 ## [Não lançado]
 
+### 2026-12-26 — v0.13.0: controle na janela normal
+- Adicionado: cursor próprio do controle em todas as páginas da janela normal, com contorno e dica dos botões. Não usa o foco do teclado, porque focar um jogo na biblioteca já abriria a página dele.
+- Alterado: perguntas e avisos do NORU usam uma janela própria, que o controle consegue responder. "Não" continua sendo a resposta padrão.
+
+### 2026-12-26 — v0.12.0: tudo pelo controle
+- Adicionado: menu do NORU por cima de qualquer tela (Exibir + Menu por 1 segundo), com voltar, Big Picture, trocar de janela, controle como mouse e fechar o programa da frente. Fechar pede confirmação; forçar pede outra e nunca vale para o Windows nem para o Sunshine.
+- Alterado: o atalho Exibir + Menu antes só trazia o Big Picture de volta. Com a opção desligada em Configurações → Controle, continua assim.
+- Alterado: o atalho usa sempre esses dois botões, mesmo com o layout trocado, e não dispara junto com LB/RB (atalho do Moonlight).
+
 ### 2026-12-25 — v0.11.0: monitor igual à TV
 - Adicionado: em Jogar na TV, configurar o Sunshine para passar o monitor à taxa pedida pela TV só durante a transmissão. Não muda resolução, HDR nem quais monitores estão ligados, e preserva o que o usuário já configurou. Pode ser desfeito no mesmo lugar.
 

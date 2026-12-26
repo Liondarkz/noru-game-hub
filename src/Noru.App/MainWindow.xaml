@@ -31,7 +31,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar -->
-        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+        <Border x:Name="SidebarPanel" Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
             <DockPanel Margin="16,24,16,18">
                 <StackPanel DockPanel.Dock="Top" Margin="10,0,0,28">
                     <TextBlock Text="NORU" FontSize="34" FontWeight="Black" Foreground="{DynamicResource AccentGradientBrush}" />
@@ -58,7 +58,7 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-                <ItemsControl ItemsSource="{Binding NavItems}" KeyboardNavigation.TabNavigation="Once">
+                <ItemsControl x:Name="NavList" ItemsSource="{Binding NavItems}" KeyboardNavigation.TabNavigation="Once">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:NavItem}">
                             <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Content="{Binding Label}"
@@ -75,6 +75,11 @@
         <bp:AmbientBackground Grid.Column="1" Palette="{DynamicResource AccentGradientBrush}" />
         <Grid Grid.Column="1">
             <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" Focusable="False" />
+            <!-- What the controller's buttons do; shown for a few seconds when the pad starts being used -->
+            <Border x:Name="PadHint" Visibility="Collapsed" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24,0,24,20"
+                    Background="#F21F1F2A" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="20,10">
+                <TextBlock x:Name="PadHintText" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" TextWrapping="Wrap" AutomationProperties.AutomationId="shell-pad-hint" />
+            </Border>
         </Grid>
 
         <views:IntroView x:Name="Intro" Grid.ColumnSpan="2" />

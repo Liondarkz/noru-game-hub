@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -15,7 +14,7 @@ namespace Noru.BigPicture;
 
 /// <summary>Full-screen TV interface driven by focus: D-pad/stick/arrows move WPF focus, Confirm/Enter clicks the
 /// focused element; everything else goes to the view model. Gamepad input is ignored while another window
-/// (the game) is in front, except the View+Menu chord that brings Big Picture back.</summary>
+/// (the game) or the quick menu is in front, or while the pad is a mouse.</summary>
 public partial class BigPictureWindow : Window
 {
     private readonly BigPictureViewModel _vm;
@@ -73,17 +72,24 @@ public partial class BigPictureWindow : Window
 
     // ---------------- Input ----------------
 
-    private void OnPadAction(object? sender, PadAction action) => Dispatcher.BeginInvoke(() =>
+    private void OnPadAction(object? sender, PadAction action)
     {
-        if (action == PadAction.ReturnToBigPicture) { BringToFront(); return; }
-        if (!IsActive) return; // a game or another window is in front: the pad belongs to it
-        Perform(action);
-    });
+        // Decided now, not on the UI thread: the press that closes the quick menu must not also act here.
+        if (action == PadAction.QuickMenu || _gamepad.MenuOpen || _gamepad.MouseMode) return;
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (IsActive) Perform(action); // otherwise a game or another window is in front: the pad belongs to it
+        });
+    }
 
-    private void OnPadButton(object? sender, GamepadButton pressed) => Dispatcher.BeginInvoke(() =>
+    private void OnPadButton(object? sender, GamepadButton pressed)
     {
-        if (IsActive && _vm.IsCapturing) _vm.OnButtonForCapture(pressed);
-    });
+        if (_gamepad.MenuOpen || _gamepad.MouseMode) return;
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (IsActive && _vm.IsCapturing) _vm.OnButtonForCapture(pressed);
+        });
+    }
 
     private void OnKey(object sender, KeyEventArgs e)
     {
@@ -234,24 +240,13 @@ public partial class BigPictureWindow : Window
 
     // ---------------- Window ----------------
 
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool SetForegroundWindow(nint hwnd);
-
-    [LibraryImport("user32.dll")]
-    private static partial void keybd_event(byte vk, byte scan, uint flags, nuint extra);
-
     /// <summary>Brings Big Picture over the game (the game keeps running).</summary>
     public void BringToFront()
     {
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Maximized;
         Show();
         var hwnd = new WindowInteropHelper(this).Handle;
-        // Windows only lets the foreground app hand over focus; a synthetic Alt press is the documented-by-practice way
-        // for a background app reacting to user input (here: the controller chord) to be allowed to come forward.
-        keybd_event(0x12, 0, 0, 0);
-        keybd_event(0x12, 0, 2, 0);
-        SetForegroundWindow(hwnd);
+        QuickMenu.WindowControl.TakeForeground(hwnd);
         Activate();
         _vm.RefreshRunning();
         Dispatcher.BeginInvoke(() => FocusTo(FocusTarget.Restore), DispatcherPriority.Loaded);

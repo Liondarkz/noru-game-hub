@@ -24,14 +24,15 @@ public enum GamepadButton : ushort
     Y = 0x8000,
 }
 
-public readonly record struct GamepadState(bool Connected, GamepadButton Buttons, short LeftX, short LeftY)
+public readonly record struct GamepadState(bool Connected, GamepadButton Buttons, short LeftX, short LeftY,
+    short RightX = 0, short RightY = 0, byte LeftTrigger = 0, byte RightTrigger = 0)
 {
     public static GamepadState Disconnected => new(false, GamepadButton.None, 0, 0);
 }
 
 public interface IGamepadReader
 {
-    /// <summary>All connected pads merged (buttons OR'ed, the stick with the largest deflection).</summary>
+    /// <summary>All connected pads merged (buttons OR'ed, each stick with the largest deflection).</summary>
     GamepadState Read();
     int ConnectedCount { get; }
 }
@@ -69,7 +70,8 @@ public sealed partial class XInputReader : IGamepadReader
     {
         if (_unavailable) return GamepadState.Disconnected;
         var buttons = GamepadButton.None;
-        short lx = 0, ly = 0;
+        short lx = 0, ly = 0, rx = 0, ry = 0;
+        byte lt = 0, rt = 0;
         var connected = 0;
         try
         {
@@ -83,11 +85,18 @@ public sealed partial class XInputReader : IGamepadReader
                     lx = s.Gamepad.ThumbLX;
                     ly = s.Gamepad.ThumbLY;
                 }
+                if (Math.Abs((int)s.Gamepad.ThumbRX) + Math.Abs((int)s.Gamepad.ThumbRY) > Math.Abs((int)rx) + Math.Abs((int)ry))
+                {
+                    rx = s.Gamepad.ThumbRX;
+                    ry = s.Gamepad.ThumbRY;
+                }
+                lt = Math.Max(lt, s.Gamepad.LeftTrigger);
+                rt = Math.Max(rt, s.Gamepad.RightTrigger);
             }
         }
         catch (DllNotFoundException) { _unavailable = true; }
         catch (EntryPointNotFoundException) { _unavailable = true; }
         ConnectedCount = connected;
-        return connected == 0 ? GamepadState.Disconnected : new GamepadState(true, buttons, lx, ly);
+        return connected == 0 ? GamepadState.Disconnected : new GamepadState(true, buttons, lx, ly, rx, ry, lt, rt);
     }
 }

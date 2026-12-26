@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
 using Noru.App.ViewModels;
 using Noru.Core.Abstractions;
 using Noru.Settings;
@@ -26,6 +28,33 @@ public partial class MainWindow : Window
         {
             if (e.PropertyName == nameof(ShellViewModel.CurrentPage)) Motion.EnterPage(PageHost);
         };
+    }
+
+    // ---------------- Controller ----------------
+
+    private DispatcherTimer? _hintTimer;
+
+    public FrameworkElement Sidebar => SidebarPanel;
+    public bool IsIntroVisible => Intro.IsVisible;
+
+    public void ShowPadHint(string text)
+    {
+        if (_hintTimer is null)
+        {
+            _hintTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+            _hintTimer.Tick += (_, _) => { _hintTimer.Stop(); PadHint.Visibility = Visibility.Collapsed; };
+        }
+        PadHintText.Text = text;
+        PadHint.Visibility = Visibility.Visible;
+        _hintTimer.Stop();
+        _hintTimer.Start();
+    }
+
+    /// <summary>Same as clicking that item in the sidebar.</summary>
+    public void CheckNavItem(NavItem item)
+    {
+        if (NavList.ItemContainerGenerator.ContainerFromItem(item) is ContentPresenter { } row && VisualTreeHelper.GetChildrenCount(row) > 0
+            && VisualTreeHelper.GetChild(row, 0) is RadioButton button) button.IsChecked = true;
     }
 
     public async Task InitializeAsync()

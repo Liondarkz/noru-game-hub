@@ -53,6 +53,16 @@
 
             <Border Style="{StaticResource Card}" Margin="0,18,0,0">
                 <StackPanel>
+                    <TextBlock Text="Controle" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Content="Abrir o menu do NORU pelo controle, por cima de qualquer tela" IsChecked="{Binding QuickMenu}"
+                              AutomationProperties.AutomationId="settings-quick-menu" />
+                    <TextBlock Text="Segure Exibir + Menu (Select + Start) por 1 segundo. Pelo menu você troca de janela, fecha um jogo travado e usa o controle como mouse. O NORU precisa estar aberto; pode ser na bandeja." Style="{StaticResource Body}" FontSize="12"
+                               Margin="0,8,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                <StackPanel>
                     <TextBlock Text="Atualizações" Style="{StaticResource SectionTitle}" />
                     <CheckBox Content="Avisar quando sair uma versão nova do NORU" IsChecked="{Binding NotifyUpdates}"
                               AutomationProperties.AutomationId="settings-notify-updates" />

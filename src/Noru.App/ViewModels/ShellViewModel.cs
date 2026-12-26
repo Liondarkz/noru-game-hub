@@ -67,6 +67,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable, INav
     [ObservableProperty]
     public partial PageViewModel? CurrentPage { get; set; }
 
+    /// <summary>A page opened from another one (a game, add game, reports, update): "back" leaves it.</summary>
+    public bool InSubPage => CurrentPage is GameDetailViewModel or ScanHistoryViewModel or UpdateViewModel or AddGameViewModel;
+
     public string VersionText { get; } = $"v{typeof(ShellViewModel).Assembly.GetName().Version?.ToString(3)}";
 
     /// <summary>Opens the full-screen TV/controller interface (Phase 7).</summary>

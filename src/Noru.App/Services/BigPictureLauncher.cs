@@ -15,6 +15,18 @@ public sealed class BigPictureLauncher(IBigPictureHost host, GamepadService game
 
     public bool IsOpen => _window is not null;
 
+    /// <summary>Loads the saved buttons and starts reading the controller.</summary>
+    public async Task<BigPictureSettings> StartControllerAsync()
+    {
+        var cfg = await settings.GetAsync<BigPictureSettings>(SettingKeys.BigPicture);
+        gamepad.Interpreter.Layout = new ControllerLayout(cfg.Mapping);
+        gamepad.Interpreter.Deadzone = cfg.Deadzone;
+        gamepad.Start();
+        return cfg;
+    }
+
+    public void ReturnIfOpen() => _window?.BringToFront();
+
     public async Task OpenAsync()
     {
         if (_window is not null)
@@ -22,14 +34,10 @@ public sealed class BigPictureLauncher(IBigPictureHost host, GamepadService game
             _window.BringToFront();
             return;
         }
-        var cfg = await settings.GetAsync<BigPictureSettings>(SettingKeys.BigPicture);
-        var layout = new ControllerLayout(cfg.Mapping);
-        gamepad.Interpreter.Layout = layout;
-        gamepad.Interpreter.Deadzone = cfg.Deadzone;
-        gamepad.Start();
+        var cfg = await StartControllerAsync();
 
         var vm = new BigPictureViewModel(host);
-        vm.SetLayout(layout, cfg.OpenOnStartup);
+        vm.SetLayout(gamepad.Interpreter.Layout, cfg.OpenOnStartup);
         vm.LayoutChanged += async (_, _) =>
         {
             gamepad.Interpreter.Layout = vm.Layout;

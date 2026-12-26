@@ -27,6 +27,7 @@ public sealed partial class SettingsViewModel(
     UpdateMonitor updates,
     INavigationService navigation,
     TrayService tray,
+    QuickMenuService quickMenu,
     ILogger<SettingsViewModel> logger) : PageViewModel
 {
     private MetadataSettings _metadata = new();
@@ -77,6 +78,7 @@ public sealed partial class SettingsViewModel(
 
     [ObservableProperty] public partial bool TrayOnClose { get; set; }
     [ObservableProperty] public partial bool TrayOnMinimize { get; set; }
+    [ObservableProperty] public partial bool QuickMenu { get; set; } = true;
     [ObservableProperty] public partial bool NotifyUpdates { get; set; } = true;
     [ObservableProperty] public partial string? UpdateMessage { get; set; }
 
@@ -135,6 +137,7 @@ public sealed partial class SettingsViewModel(
         var traySettings = await settings.GetAsync<TraySettings>(SettingKeys.Tray, ct);
         TrayOnClose = traySettings.KeepOnClose;
         TrayOnMinimize = traySettings.MinimizeToTray;
+        QuickMenu = (await settings.GetAsync<BigPictureSettings>(SettingKeys.BigPicture, ct)).QuickMenu;
         NotifyUpdates = (await settings.GetAsync<UpdateSettings>(SettingKeys.Updates, ct)).Notify;
 
         SelectedAccent = Accents.FirstOrDefault(a => a.Key == _appearance.Accent) ?? Accents[0];
@@ -187,6 +190,10 @@ public sealed partial class SettingsViewModel(
             await settings.SetAsync(SettingKeys.Updates, updateSettings);
             await settings.SetAsync(SettingKeys.Tray, new TraySettings { KeepOnClose = TrayOnClose, MinimizeToTray = TrayOnMinimize });
             await tray.ApplyAsync();
+            var bigPicture = await settings.GetAsync<BigPictureSettings>(SettingKeys.BigPicture); // buttons are changed in Big Picture
+            bigPicture.QuickMenu = QuickMenu;
+            await settings.SetAsync(SettingKeys.BigPicture, bigPicture);
+            await quickMenu.ApplyAsync();
 
             await settings.SetAsync(SettingKeys.Appearance, _appearance);
             await settings.SetAsync(SettingKeys.Library, _library);

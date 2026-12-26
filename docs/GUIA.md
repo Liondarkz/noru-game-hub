@@ -33,7 +33,7 @@ Baixe em [Releases](https://github.com/Liondarkz/noru-game-hub/releases/latest):
 Para conferir o download, compare o resultado deste comando com o `SHA256SUMS.txt` da mesma versão:
 
 ```powershell
-Get-FileHash .\NORU-GAME-HUB-0.11.0-instalador.exe
+Get-FileHash .\NORU-GAME-HUB-0.13.0-instalador.exe
 ```
 
 ## 2. Primeira abertura
@@ -155,7 +155,7 @@ Abra com **F11** ou pelo botão **Big Picture (TV)**. Funciona com controles com
 | Menu | Menu (Start) | M |
 | Tamanho das capas | Exibir (Select) | V |
 | Trocar de seção | LB / RB | Q / E |
-| Voltar ao Big Picture durante o jogo | Segure Exibir + Menu por 1 segundo | — |
+| Menu do NORU por cima de qualquer tela | Segure Exibir + Menu (Select + Start) por 1 segundo | — |
 
 Para trocar botões, vá à seção **Controle**, escolha a ação e aperte o botão novo.
 
@@ -164,6 +164,35 @@ Para trocar botões, vá à seção **Controle**, escolha a ação e aperte o bo
 **Abrir sempre em tela cheia:** na seção **Controle**, mude **Abrir o NORU no Big Picture** para Sim.
 
 Jogos instalados com o Big Picture aberto aparecem quando você o abre de novo.
+
+### Controle na janela normal
+
+O controle também funciona fora do Big Picture, enquanto a janela do NORU está na frente. O primeiro toque só mostra o contorno do item selecionado.
+
+| Ação | Controle |
+|---|---|
+| Navegar | Direcional ou analógico esquerdo |
+| Escolher | A |
+| Voltar; na página principal, ir para o menu lateral | B |
+| Página do jogo | Y |
+| Trocar de seção | LB / RB |
+| Abrir o Big Picture | Menu (Start) |
+
+Para escrever em um campo ou escolher arquivos nas janelas do Windows, use um teclado ou o modo mouse abaixo.
+
+### Resolver problemas sem sair do sofá
+
+**Menu do NORU:** segure **Exibir + Menu** por 1 segundo, em qualquer jogo ou tela. Por ele você volta ao jogo, vai para o Big Picture, troca de janela, usa o controle como mouse ou fecha um jogo travado. O NORU sempre pergunta antes de fechar e só força o fechamento se você escolher. Ele precisa estar aberto; pode ser na bandeja. Para desligar: **Configurações → Controle**.
+
+**Mouse do Moonlight (na TV):** funciona mesmo com o NORU fechado. Ligue uma vez, antes de transmitir: **Moonlight → Settings → Input → Virtual mouse**.
+
+| Durante a transmissão, no Moonlight TV | Controle |
+|---|---|
+| Ligar ou desligar o mouse | LB + clique no analógico direito, e solte |
+| Mover / clicar / botão direito | Analógico direito / LT / RT |
+| Menu do Moonlight (teclado, desconectar, encerrar o jogo) | LB + RB + Exibir + Menu, e solte |
+
+O mouse do NORU não age sobre programas abertos como administrador, porque o Windows bloqueia. Nesses casos use o do Moonlight.
 
 ## 8. Jogar na TV pela rede
 
@@ -238,7 +267,7 @@ Depois de mudar, clique em **Salvar configurações** no fim da página.
 
 **Backup:** feche o NORU e copie a pasta de dados inteira. A chave do SteamGridDB e a senha do Sunshine são criptografadas para o seu usuário do Windows; em outro PC, digite-as de novo.
 
-**Atualizar:** quando sai uma versão nova, aparece um botão no fim do menu, como **Versão 0.11.0 disponível**. Clique nele para ver as novidades. Seus jogos e seu tempo de jogo são mantidos.
+**Atualizar:** quando sai uma versão nova, aparece um botão no fim do menu, como **Versão 0.13.0 disponível**. Clique nele para ver as novidades. Seus jogos e seu tempo de jogo são mantidos.
 
 - **Instalador:** clique em **Atualizar agora**. O NORU baixa o arquivo, confere se ele é igual ao publicado, fecha, instala e abre de novo.
 - **Portátil:** clique em **Abrir página de download**, extraia a versão nova e, com o NORU fechado, copie a sua pasta `Data` antiga para dentro dela.

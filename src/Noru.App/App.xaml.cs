@@ -109,6 +109,8 @@ public partial class App : Application
             window.Show();
             if (intro) window.PlayIntro();
             Log.Information("Main window shown");
+            await _host.Services.GetRequiredService<QuickMenuService>().ApplyAsync();
+            _host.Services.GetRequiredService<PadShellService>().Attach(window);
 
             // Startup/periodic scans run in the background and never block the UI.
             await _host.Services.GetRequiredService<GameSessionTracker>().RecoverInterruptedSessionsAsync();
@@ -203,7 +205,12 @@ public partial class App : Application
                 services.AddTransient<TvViewModel>();
                 // Phase 7: Big Picture (controller / TV interface)
                 services.AddSingleton<Noru.BigPicture.Input.IGamepadReader, Noru.BigPicture.Input.XInputReader>();
+                services.AddSingleton<Noru.BigPicture.Input.IMouseOutput, Noru.BigPicture.Input.WindowsMouseOutput>();
+                services.AddSingleton<Noru.BigPicture.Input.PadMouse>();
                 services.AddSingleton<Noru.BigPicture.Input.GamepadService>();
+                services.AddSingleton<Noru.BigPicture.QuickMenu.IWindowControl, Noru.BigPicture.QuickMenu.WindowControl>();
+                services.AddSingleton<QuickMenuService>();
+                services.AddSingleton<PadShellService>();
                 services.AddSingleton<Noru.BigPicture.IBigPictureHost, BigPictureHost>();
                 services.AddSingleton<BigPictureLauncher>();
                 // Updates: public GitHub releases, installed only on the user's click
